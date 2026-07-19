@@ -1,0 +1,199 @@
+<style>
+    /* Premium Payment Success Modal */
+    .nb-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        z-index: 1100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .nb-modal-overlay.active {
+        display: flex;
+        opacity: 1;
+    }
+
+    .nb-payment-card {
+        background: rgba(15, 18, 26, 0.95);
+        border: 1px solid rgba(16, 185, 129, 0.3); /* Green tinted border */
+        border-radius: 28px;
+        width: 100%;
+        max-width: 440px;
+        padding: 2.5rem 2rem;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(16, 185, 129, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transform: scale(0.95) translateY(20px);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .nb-modal-overlay.active .nb-payment-card {
+        transform: scale(1) translateY(0);
+    }
+
+    .nb-success-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(16, 185, 129, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .nb-success-icon::after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 2px solid var(--success);
+        animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .nb-success-icon svg {
+        width: 40px;
+        height: 40px;
+        color: var(--success);
+    }
+
+    @keyframes pulse-ring {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .nb-payment-title {
+        font-family: var(--font-main);
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+
+    .nb-payment-amount {
+        font-family: var(--font-main);
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--success);
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .nb-payment-details {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        margin-bottom: 2rem;
+    }
+
+    .nb-payment-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+    }
+
+    .nb-payment-label {
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .nb-payment-value {
+        color: #fff;
+        font-weight: 600;
+        font-family: var(--font-main);
+    }
+
+    .nb-payment-value.ref {
+        color: var(--accent-orange);
+        font-family: monospace;
+        letter-spacing: 0.05em;
+    }
+
+    .btn-payment-continue {
+        width: 100%;
+        background: linear-gradient(135deg, var(--success), #059669);
+        color: #fff;
+        border: none;
+        padding: 1rem;
+        border-radius: 14px;
+        font-family: var(--font-main);
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-payment-continue:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    }
+</style>
+
+<div class="nb-modal-overlay" id="paymentSuccessModal">
+    <div class="nb-payment-card">
+        <div class="nb-success-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+        <div class="nb-payment-title">Payment Successful!</div>
+        <div class="nb-payment-amount" id="psAmount">₦0.00</div>
+        
+        <div class="nb-payment-details">
+            <div class="nb-payment-row">
+                <span class="nb-payment-label">Wallet Balance</span>
+                <span class="nb-payment-value" id="psBalance">₦0.00</span>
+            </div>
+            <div class="nb-payment-row">
+                <span class="nb-payment-label">Reference</span>
+                <span class="nb-payment-value ref" id="psRef">-</span>
+            </div>
+            <div class="nb-payment-row">
+                <span class="nb-payment-label">Date</span>
+                <span class="nb-payment-value" id="psDate">-</span>
+            </div>
+        </div>
+
+        <button class="btn-payment-continue" onclick="closePaymentSuccessModal()">Continue to Dashboard</button>
+    </div>
+</div>
+
+<script>
+    function openPaymentSuccessModal(amount, balance, ref) {
+        document.getElementById('psAmount').innerText = '₦' + parseFloat(amount).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+        document.getElementById('psBalance').innerText = '₦' + parseFloat(balance).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+        document.getElementById('psRef').innerText = ref;
+        
+        const now = new Date();
+        document.getElementById('psDate').innerText = now.toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
+        
+        document.getElementById('paymentSuccessModal').classList.add('active');
+        
+        // Throw confetti if we have a library, otherwise just show
+    }
+
+    function closePaymentSuccessModal() {
+        document.getElementById('paymentSuccessModal').classList.remove('active');
+    }
+</script>

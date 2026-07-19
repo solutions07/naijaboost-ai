@@ -1,0 +1,43 @@
+<!-- Results Display Section -->
+<section class="results-section" id="resultsSection">
+    <div class="result-card">
+        <div class="result-header">
+            <div class="result-title">🚀 Auto-Configured Campaign Plan</div>
+            <span class="hero-badge" id="planLangBadge">Language: English</span>
+        </div>
+
+        <div class="plan-grid">
+            <div class="plan-stat">
+                <span class="stat-label">Service Type</span>
+                <span class="stat-value highlight" id="resServiceType">-</span>
+            </div>
+            <div class="plan-stat">
+                <span class="stat-label">Quantity</span>
+                <span class="stat-value" id="resQuantity">-</span>
+            </div>
+            <div class="plan-stat">
+                <span class="stat-label">Delivery Rate (Safe)</span>
+                <span class="stat-value" id="resDeliveryRate">- units/hr</span>
+            </div>
+            <div class="plan-stat">
+                <span class="stat-label">Recommended Provider</span>
+                <span class="stat-value highlight" id="resProvider">-</span>
+            </div>
+        </div>
+
+        <div class="plan-stat" style="margin-bottom: 1.5rem;">
+            <span class="stat-label">Target URL</span>
+            <span class="stat-value" id="resTargetUrl" style="font-size: 0.95rem; word-break: break-all;">-</span>
+        </div>
+
+        <div class="financial-summary">
+            <div class="fin-text">
+                <h4>✅ Verified Sufficient Funds</h4>
+                <p id="resCostBreakdown">Cost: $0.00 USD (₦0.00 NGN) at FX Rate 1,500 NGN/USD</p>
+            </div>
+            <button type="button" class="btn-fund" onclick="NB_Notifications.show('Order Dispatched to Category A Wholesaler!', 'success', 'Order Placed')">
+                Dispatch Order Now →
+            </button>
+        </div>
+    </div>
+</section>

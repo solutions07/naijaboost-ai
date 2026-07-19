@@ -1,0 +1,131 @@
+<style>
+    /* Premium Payment Failure Modal */
+    .nb-failure-card {
+        background: rgba(15, 18, 26, 0.95);
+        border: 1px solid rgba(239, 68, 68, 0.3); /* Red tinted border */
+        border-radius: 28px;
+        width: 100%;
+        max-width: 440px;
+        padding: 2.5rem 2rem;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(239, 68, 68, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transform: scale(0.95) translateY(20px);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .nb-modal-overlay.active .nb-failure-card {
+        transform: scale(1) translateY(0);
+    }
+
+    .nb-failure-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(239, 68, 68, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .nb-failure-icon svg {
+        width: 40px;
+        height: 40px;
+        color: var(--danger);
+    }
+
+    .nb-failure-title {
+        font-family: var(--font-main);
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+
+    .nb-failure-message {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 2rem;
+        max-width: 90%;
+    }
+
+    .btn-failure-retry {
+        width: 100%;
+        background: linear-gradient(135deg, var(--danger), #B91C1C);
+        color: #fff;
+        border: none;
+        padding: 1rem;
+        border-radius: 14px;
+        font-family: var(--font-main);
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        margin-bottom: 0.75rem;
+    }
+
+    .btn-failure-retry:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-failure-support {
+        width: 100%;
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 14px;
+        font-family: var(--font-main);
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-failure-support:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+    }
+</style>
+
+<div class="nb-modal-overlay" id="paymentFailureModal">
+    <div class="nb-failure-card">
+        <div class="nb-failure-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </div>
+        <div class="nb-failure-title">Payment Failed</div>
+        <div class="nb-failure-message" id="pfMessage">
+            We couldn't process your payment. This might be due to a network issue or insufficient funds.
+        </div>
+        
+        <button class="btn-failure-retry" onclick="retryPayment()">Try Again</button>
+        <button class="btn-failure-support" onclick="closePaymentFailureModal()">Return to Dashboard</button>
+    </div>
+</div>
+
+<script>
+    function openPaymentFailureModal(reason) {
+        if (reason) {
+            document.getElementById('pfMessage').innerText = reason;
+        }
+        document.getElementById('paymentFailureModal').classList.add('active');
+    }
+
+    function closePaymentFailureModal() {
+        document.getElementById('paymentFailureModal').classList.remove('active');
+    }
+
+    function retryPayment() {
+        closePaymentFailureModal();
+        openFundModal(); // Re-open the fund drawer
+    }
+</script>

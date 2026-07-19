@@ -1,0 +1,361 @@
+<style>
+    :root {
+        --bg-dark: #07090E;
+        --bg-card: rgba(15, 18, 26, 0.70);
+        --bg-glass: rgba(255, 255, 255, 0.04);
+        --border-glass: rgba(251, 145, 41, 0.35);
+        --border-neon: rgba(0, 255, 136, 0.35);
+        --accent-orange: #FB9129;
+        --accent-orange-hover: #ff9e3f;
+        --accent-glow: rgba(251, 145, 41, 0.45);
+        --text-primary: #FFFFFF;
+        --text-secondary: #B0B0C0;
+        --text-muted: #7A7A8E;
+        --success: #10B981;
+        --danger: #EF4444;
+        --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        background-color: var(--bg-dark);
+        background-image: 
+            radial-gradient(circle at 15% 20%, rgba(251, 145, 41, 0.12) 0%, transparent 45%),
+            radial-gradient(circle at 85% 80%, rgba(0, 255, 136, 0.08) 0%, transparent 45%),
+            radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.06) 0%, transparent 50%);
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+    }
+
+    header {
+        background: rgba(18, 18, 24, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 1.25rem 2rem;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .brand-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .brand-logo {
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, var(--accent-orange), #FF5E00);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-main);
+        font-weight: 800;
+        font-size: 1.4rem;
+        color: #fff;
+        box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .brand-text h1 {
+        font-family: var(--font-main);
+        font-weight: 700;
+        font-size: 1.35rem;
+        letter-spacing: -0.02em;
+        background: linear-gradient(to right, #FFF, #D1D1E0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+        font-size: 0.85rem;
+        color: var(--accent-orange);
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    main {
+        flex: 1;
+        max-width: 1024px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+    }
+
+    .hero-banner {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .hero-badge {
+        background: rgba(251, 145, 41, 0.15);
+        color: var(--accent-orange);
+        border: 1px solid var(--border-glass);
+        padding: 0.35rem 1rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .hero-banner h2 {
+        font-family: var(--font-main);
+        font-size: 2.4rem;
+        font-weight: 800;
+        line-height: 1.15;
+    }
+
+    .hero-banner p {
+        color: var(--text-secondary);
+        max-width: 600px;
+        font-size: 1.05rem;
+        line-height: 1.5;
+    }
+
+    /* Buttons */
+    .btn-fund {
+        background: linear-gradient(135deg, var(--accent-orange), #FF6B00);
+        color: #fff;
+        border: none;
+        padding: 0.5rem 1.1rem;
+        border-radius: 999px;
+        font-family: var(--font-main);
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 12px var(--accent-glow);
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .btn-fund:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, var(--accent-orange), #FF5E00);
+        color: #fff;
+        border: none;
+        padding: 0.75rem 1.8rem;
+        border-radius: 14px;
+        font-family: var(--font-main);
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 15px var(--accent-glow);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px var(--accent-glow);
+    }
+
+    .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border: none;
+        padding: 0.75rem 1.25rem;
+        border-radius: 12px;
+        font-family: var(--font-main);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Small spinner for buttons */
+    .spinner {
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        display: none;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Modals & Drawers Shared CSS */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal-card {
+        background: #1A1A24;
+        border: 1px solid var(--border-glass);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 480px;
+        padding: 2.25rem;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        position: relative;
+        animation: modalScale 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes modalScale {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .drawer-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        display: none;
+        justify-content: flex-end;
+    }
+
+    .drawer-card {
+        background: rgba(25, 25, 25, 0.5);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-left: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: -10px 0 40px rgba(0, 0, 0, 0.8), inset 1px 0 0 rgba(255, 255, 255, 0.05);
+        width: 100%;
+        max-width: 420px;
+        height: 100%;
+        padding: 3rem 2.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        position: relative;
+        animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideInRight {
+        from { transform: translateX(100%); }
+        to { transform: translateX(0); }
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 1.25rem;
+        right: 1.25rem;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+
+    .modal-close:hover {
+        color: #fff;
+    }
+
+    .modal-title {
+        font-family: var(--font-main);
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        color: #fff;
+        font-family: var(--font-body);
+        font-size: 1rem;
+        outline: none;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus {
+        border-color: var(--accent-orange);
+        box-shadow: 0 0 15px rgba(251, 145, 41, 0.2);
+    }
+
+    /* Media Queries */
+    @media (max-width: 640px) {
+        header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .hero-banner h2 {
+            font-size: 1.8rem;
+        }
+        .drawer-card {
+            padding: 2rem 1.5rem;
+        }
+    }
+</style>

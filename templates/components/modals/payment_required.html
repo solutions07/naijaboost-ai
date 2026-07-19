@@ -1,0 +1,23 @@
+<!-- 402 Payment Required Modal -->
+<div class="modal-overlay" id="paymentRequiredModal">
+    <div class="modal-card" style="border-color: var(--danger);">
+        <button class="modal-close" onclick="closePaymentModal()">&times;</button>
+        <div class="modal-title" style="color: var(--danger);">⚠️ 402 Payment Required</div>
+        <div class="modal-body">
+            <p>Your current wallet balance is insufficient to execute this campaign. Please top up your account to proceed.</p>
+            
+            <div class="alert-deficit" id="paymentDeficitAlert">
+                Required: ₦0.00 | Current: ₦0.00 | Deficit: ₦0.00
+            </div>
+
+            <div class="plan-stat" style="margin-bottom: 1rem;">
+                <span class="stat-label">Pending Campaign Parameter</span>
+                <span class="stat-value" id="paymentPendingSummary" style="font-size: 1rem;">1,000 units of youtube_watch_time</span>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn-secondary" onclick="closePaymentModal()">Close</button>
+            <button type="button" class="btn-submit" onclick="transitionToFundModal()">⚡ Top Up Wallet Now</button>
+        </div>
+    </div>
+</div>

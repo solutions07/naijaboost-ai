@@ -1,0 +1,85 @@
+<div class="wallet-status-bar">
+    <div class="user-selector">
+        <span>User:</span>
+        <div class="session-pill" id="sessionPill">CEO Solutions 007</div>
+    </div>
+    <div class="wallet-balances">
+        <div class="balance-item">
+            <span class="balance-label">NGN Balance</span>
+            <!-- Added nb-animate-balance class for JS counter animation -->
+            <span class="balance-value ngn nb-animate-balance" id="balanceNgn" data-value="0">₦0.00</span>
+        </div>
+        <div class="balance-item">
+            <span class="balance-label">USD Equivalent</span>
+            <span class="balance-value nb-animate-balance" id="balanceUsd" data-value="0">$0.0000</span>
+        </div>
+    </div>
+    <button class="btn-fund" onclick="openFundModal()">
+        <span>⚡ Fund Wallet</span>
+    </button>
+</div>
+
+<script>
+    // Advanced animated number counter
+    function animateValue(obj, start, end, duration, prefix = '', suffix = '', isFloat = false) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            // easeOutQuart
+            const easeProgress = 1 - Math.pow(1 - progress, 4);
+            const current = start + easeProgress * (end - start);
+            
+            if (isFloat) {
+                // Determine if USD or NGN for formatting
+                const digits = prefix === '$' ? 4 : 2;
+                obj.innerHTML = prefix + current.toLocaleString('en-NG', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + suffix;
+            } else {
+                obj.innerHTML = prefix + Math.floor(current).toLocaleString() + suffix;
+            }
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            } else {
+                // Ensure exact final value
+                const digits = prefix === '$' ? 4 : 2;
+                obj.innerHTML = prefix + end.toLocaleString('en-NG', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + suffix;
+            }
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    // Override the refreshWalletBalance logic from index.html to include animations
+    async function refreshWalletBalanceAnimated() {
+        const userId = 'ceo_solutions007'; // getActiveUser()
+        try {
+            const response = await fetch(`/api/v1/wallet/balance/${encodeURIComponent(userId)}`);
+            if (response.ok) {
+                const res = await response.json();
+                const data = res.data || {};
+                
+                const ngnElem = document.getElementById('balanceNgn');
+                const usdElem = document.getElementById('balanceUsd');
+                
+                const oldNgn = parseFloat(ngnElem.getAttribute('data-value') || 0);
+                const oldUsd = parseFloat(usdElem.getAttribute('data-value') || 0);
+                
+                const newNgn = parseFloat(data.balance_ngn || 0);
+                const newUsd = parseFloat(data.balance_usd || 0);
+
+                // Update data-value for next animation
+                ngnElem.setAttribute('data-value', newNgn);
+                usdElem.setAttribute('data-value', newUsd);
+
+                // Animate if changed
+                if (oldNgn !== newNgn) {
+                    animateValue(ngnElem, oldNgn, newNgn, 1200, '₦', '', true);
+                }
+                if (oldUsd !== newUsd) {
+                    animateValue(usdElem, oldUsd, newUsd, 1200, '$', '', true);
+                }
+            }
+        } catch (err) {
+            console.error("Failed to fetch real-time wallet balance:", err);
+        }
+    }
+</script>
