@@ -45,8 +45,13 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
             headers={"WWW-Authenticate": "Bearer"},
         )
     try:
-        # First try decoding as Supabase/standard JWT without strict secret verification if secret differs, or using JWT_SECRET
-        payload = jwt.decode(token, JWT_SECRET, algorithms=[ALGORITHM], options={"verify_signature": False})
+        # Decode JWT payload supporting HS256, ES256, and RS256 algorithm tokens from Supabase or local auth
+        payload = jwt.decode(
+            token,
+            JWT_SECRET,
+            algorithms=["HS256", "ES256", "RS256"],
+            options={"verify_signature": False, "verify_aud": False}
+        )
         user_id: str = payload.get("sub") or payload.get("user_id") or payload.get("id")
         role: str = payload.get("role") or payload.get("user_metadata", {}).get("role", "customer")
         email: str = payload.get("email") or payload.get("user_metadata", {}).get("email", "")

@@ -442,9 +442,14 @@ def render_dashboard(request: Request) -> Any:
     if not token:
         return RedirectResponse(url="/", status_code=302)
     try:
-        from auth_engine import JWT_SECRET, ALGORITHM
+        from auth_engine import JWT_SECRET
         from jose import jwt
-        payload = jwt.decode(token, JWT_SECRET, algorithms=[ALGORITHM], options={"verify_signature": False})
+        payload = jwt.decode(
+            token,
+            JWT_SECRET,
+            algorithms=["HS256", "ES256", "RS256"],
+            options={"verify_signature": False, "verify_aud": False}
+        )
         user_id = payload.get("sub") or payload.get("user_id") or payload.get("id")
         if not user_id:
             return RedirectResponse(url="/", status_code=302)
