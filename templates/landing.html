@@ -1029,31 +1029,29 @@
     <main>
         <!-- Hero Section -->
         <section class="hero-section">
-            <!-- Task 3: Top Trust Badge (AI-Powered Growth Platform) -->
             <div class="hero-pill">
-                <span>🚀</span> AI-Powered Growth Platform
+                <span>🚀</span> One Platform. Every Campaign. Powered by AI.
             </div>
 
-            <!-- Task 8: Hero Headline & Brand Slogan Integration -->
             <h1>Build your Brand.<br>Boost your Hustle.</h1>
             <div class="hero-slogan">Work Smartly. Spend Wisely.</div>
 
             <p>Africa's leading AI-powered brand growth platform. Speak or type your objectives in English, Pidgin, Yoruba, Hausa, or Igbo—our intelligent engine configures and executes your campaign instantly.</p>
 
             <div class="hero-actions">
-                <button class="btn-hero-primary" onclick="scrollToAuth('register')">Launch Your First Campaign</button>
-                <!-- Task 3: Rebranded Assistant to NaijaBoost AI -->
+                <button class="btn-hero-primary" onclick="document.getElementById('features').scrollIntoView({ behavior: 'smooth' })">Explore NaijaBoost AI</button>
                 <button class="btn-hero-secondary" onclick="toggleAiChat()"><span>💬</span> Talk to NaijaBoost AI</button>
             </div>
         </section>
 
-        <!-- Trust Badges Bar (Task 10: Humanized Trust Copy) -->
+        <!-- Trust Badges Bar (Option A: 3 + 3 Rebalanced Grid) -->
         <div class="trust-bar">
             <div class="trust-badge"><span class="trust-badge-icon">🔒</span> Bank-Grade 256-Bit SSL</div>
             <div class="trust-badge"><span class="trust-badge-icon">🤖</span> Intelligent Automation</div>
             <div class="trust-badge"><span class="trust-badge-icon">⚡</span> Instant Automated Dispatch</div>
             <div class="trust-badge"><span class="trust-badge-icon">💳</span> Verified Paystack NGN</div>
             <div class="trust-badge"><span class="trust-badge-icon">🌐</span> Top-Tier Global Providers</div>
+            <div class="trust-badge"><span class="trust-badge-icon">🎯</span> 24/7 AI-Guided Execution</div>
         </div>
 
         <!-- Auth Card / Registration Section -->
@@ -1069,7 +1067,7 @@
                     <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</button>
                 </div>
 
-                <!-- Google Social Auth Button (Task 6: Honest OAuth Flow) -->
+                <!-- Google Social Auth Button -->
                 <div class="social-auth-group">
                     <button type="button" class="btn-social" onclick="handleSocialAuth('google')">
                         <svg width="18" height="18" viewBox="0 0 24 24">
@@ -1117,7 +1115,7 @@
             </div>
         </div>
 
-        <!-- 8-Card Feature Showcase (Task 9 & 10: Humanized Copy) -->
+        <!-- Perfect 3 × 3 Feature Showcase (9 Cards) -->
         <section id="features">
             <div class="section-header">
                 <h2>Engineered for High-Velocity Growth</h2>
@@ -1165,10 +1163,15 @@
                     <h4>Growth Analytics</h4>
                     <p>Post-campaign analysis reports deliver actionable advice in plain language to guide your next steps.</p>
                 </div>
+                <div class="feature-card">
+                    <div class="feature-icon-badge">🎯</div>
+                    <h4>Precision Targeting</h4>
+                    <p>AI analyzes audience demographics to route campaigns to high-converting user segments.</p>
+                </div>
             </div>
         </section>
 
-        <!-- Supported Platforms Showcase -->
+        <!-- Supported Platforms Showcase (12 Platforms) -->
         <section id="platforms" class="platforms-section">
             <div class="section-header">
                 <h2>Supported Digital & Streaming Platforms</h2>
@@ -1212,6 +1215,18 @@
                     <span class="platform-icon">🖤</span>
                     <span class="platform-name">X (Twitter)</span>
                 </div>
+                <div class="platform-chip">
+                    <span class="platform-icon">💼</span>
+                    <span class="platform-name">LinkedIn</span>
+                </div>
+                <div class="platform-chip">
+                    <span class="platform-icon">✈️</span>
+                    <span class="platform-name">Telegram</span>
+                </div>
+                <div class="platform-chip">
+                    <span class="platform-icon">📌</span>
+                    <span class="platform-name">Pinterest</span>
+                </div>
             </div>
         </section>
 
@@ -1242,7 +1257,7 @@
             </div>
         </section>
 
-        <!-- Testimonials Framework -->
+        <!-- Testimonials Framework (4 Reviews) -->
         <section id="testimonials">
             <div class="section-header">
                 <h2>Trusted by Nigerian Entrepreneurs</h2>
@@ -1282,10 +1297,21 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="testimonial-card">
+                    <div class="testimonial-quote">"NaijaBoost AI simplified our online retail growth. The automated multi-platform routing allowed us to scale sales across Nigeria effortlessly."</div>
+                    <div class="testimonial-user">
+                        <div class="user-avatar">OO</div>
+                        <div class="user-info">
+                            <h5>Oluwabukola O.</h5>
+                            <span>Buqaizo Empire | Thrift Fashion Distributor</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- Closing CTA Banner (Task 8 & 10) -->
+        <!-- Closing CTA Banner -->
         <section class="closing-cta">
             <h2>Ready to Build Your Brand & Boost Your Hustle?</h2>
             <div class="cta-slogan">Work Smartly. Spend Wisely.</div>
@@ -1297,12 +1323,12 @@
         </section>
     </main>
 
-    <!-- Task 4: Circular Floating Action Button (FAB) -->
+    <!-- Circular Floating Action Button (FAB) -->
     <button class="ai-assistant-fab" aria-label="Open NaijaBoost AI Assistant" title="NaijaBoost AI" onclick="toggleAiChat()">
         NB
     </button>
 
-    <!-- AI Chat Window (Task 3: Rebranded to NaijaBoost AI) -->
+    <!-- AI Chat Window -->
     <div class="ai-chat-window" id="aiChatWindow">
         <div class="chat-header">
             <div class="chat-title-group">
@@ -1316,29 +1342,28 @@
         </div>
 
         <div class="chat-messages" id="chatMessages">
-            <!-- Task 5: Initial Assistant Greeting -->
             <div class="message-bubble bot-bubble">
-                <strong>Welcome to NaijaBoost AI.</strong><br>
-                <em>Work Smartly. Spend Wisely.</em><br><br>
+                <strong>Welcome to NaijaBoost AI!</strong><br><br>
+                Build Your Brand.<br>
+                Boost Your Hustle.<br><br>
+                Work Smartly.<br>
+                Spend Wisely.<br><br>
                 I'm your AI Growth Assistant.<br><br>
                 I can help you:<br>
                 • Build campaigns<br>
                 • Promote music<br>
                 • Grow your business<br>
-                • Recommend platforms<br>
-                • Find the best campaign package<br>
-                • Answer questions instantly<br><br>
-                Ask me anything before creating your account.
+                • Recommend the best platform<br>
+                • Recommend campaign packages<br>
+                • Answer your questions instantly
             </div>
         </div>
 
         <div class="chat-quick-chips">
-            <button class="chip-btn" onclick="sendQuickQuestion('What is NaijaBoost AI?')">What is NaijaBoost AI?</button>
-            <button class="chip-btn" onclick="sendQuickQuestion('How does Voice-to-Prompt work?')">Voice-to-Prompt?</button>
-            <button class="chip-btn" onclick="sendQuickQuestion('Why are you different?')">Why different?</button>
-            <button class="chip-btn" onclick="sendQuickQuestion('How do I promote my music?')">Promote Music</button>
-            <button class="chip-btn" onclick="sendQuickQuestion('How fast is delivery?')">Delivery Speed</button>
-            <button class="chip-btn" onclick="sendQuickQuestion('Is payment secure?')">Is Payment Secure?</button>
+            <button class="chip-btn" onclick="sendQuickQuestion('Promote My Music')">🚀 Promote My Music</button>
+            <button class="chip-btn" onclick="sendQuickQuestion('Grow My Business')">📈 Grow My Business</button>
+            <button class="chip-btn" onclick="sendQuickQuestion('Compare Campaign Packages')">💰 Compare Campaign Packages</button>
+            <button class="chip-btn" onclick="sendQuickQuestion('Which Platform Is Best?')">🎯 Which Platform Is Best?</button>
         </div>
 
         <div class="chat-input-container">
