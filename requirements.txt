@@ -13,3 +13,6 @@ python-jose[cryptography]>=3.3.0
 google-cloud-storage>=2.14.0
 google-cloud-logging>=3.9.0
 slowapi==0.1.9
+supabase>=2.3.0
+gotrue>=2.3.0
+

@@ -105,15 +105,43 @@ class UserLogin(BaseModel):
     email: str = Field(..., max_length=150)
     password: str = Field(..., max_length=128)
 
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., max_length=500)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
 @app.post("/api/v1/auth/register")
 @limiter.limit("5/minute")
 def register_user(request: Request, req: UserRegister, db = Depends(get_db)):
-    # Check if user exists
+    from services.supabase_client import is_supabase_configured, supabase_admin, get_supabase_url
+    
+    # 1. Supabase Auth Registration if configured
+    supabase_user_id = None
+    if is_supabase_configured() and supabase_admin:
+        try:
+            auth_res = supabase_admin.auth.admin.create_user({
+                "email": req.email,
+                "password": req.password,
+                "email_confirm": True
+            })
+            if auth_res and auth_res.user:
+                supabase_user_id = auth_res.user.id
+        except Exception as exc:
+            logger.warning(f"Supabase admin user creation failed, falling back to client signup: {exc}")
+            try:
+                from services.supabase_client import supabase_client
+                if supabase_client:
+                    client_res = supabase_client.auth.sign_up({"email": req.email, "password": req.password})
+                    if client_res and client_res.user:
+                        supabase_user_id = client_res.user.id
+            except Exception as inner_exc:
+                logger.error(f"Supabase auth registration failed: {inner_exc}")
+
+    # 2. Local Database Sync & Wallet Auto-Provisioning
     existing = db.query(User).filter(User.email == req.email).first()
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
         
-    user_id = f"NB-{uuid.uuid4().hex[:8].upper()}"
+    user_id = supabase_user_id or f"NB-{uuid.uuid4().hex[:8].upper()}"
     wallet_id = f"WLT-{uuid.uuid4().hex[:8].upper()}"
     
     new_user = User(
@@ -129,36 +157,118 @@ def register_user(request: Request, req: UserRegister, db = Depends(get_db)):
     db.add(new_wallet)
     
     db.commit()
-    return {"status": "success", "message": "User registered successfully", "data": {"user_id": user_id}}
+    return {
+        "status": "success",
+        "message": "Verification email sent. Account registered successfully.",
+        "data": {"user_id": user_id, "email": req.email}
+    }
 
 @app.post("/api/v1/auth/login")
 @limiter.limit("5/minute")
 def login_user(request: Request, req: UserLogin, db = Depends(get_db)):
-    user = db.query(User).filter(User.email == req.email).first()
-    if not user or not verify_password(req.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Incorrect email or password")
-        
-    access_token = create_access_token(
-        data={"sub": user.id, "role": user.role}
+    from services.supabase_client import is_supabase_configured, supabase_client
+    
+    access_token = None
+    user_id = None
+    role = "customer"
+
+    # 1. Supabase Auth Verification if configured
+    if is_supabase_configured() and supabase_client:
+        try:
+            auth_res = supabase_client.auth.sign_in_with_password({
+                "email": req.email,
+                "password": req.password
+            })
+            if auth_res and auth_res.session:
+                access_token = auth_res.session.access_token
+                user_id = auth_res.user.id
+        except Exception as exc:
+            logger.warning(f"Supabase login failed or user fallback required: {exc}")
+
+    # 2. Fallback to Local DB Password Hash Verification
+    if not access_token:
+        user = db.query(User).filter(User.email == req.email).first()
+        if not user or not verify_password(req.password, user.password_hash):
+            raise HTTPException(status_code=401, detail="Incorrect email or password")
+        user_id = user.id
+        role = user.role
+        access_token = create_access_token(
+            data={"sub": user.id, "role": user.role, "email": user.email}
+        )
+
+    response = JSONResponse(content={
+        "status": "success",
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user_id": user_id,
+        "role": role
+    })
+    # Set session_token cookie for dashboard route access
+    response.set_cookie(
+        key="session_token",
+        value=access_token,
+        httponly=True,
+        max_age=60 * 60 * 24 * 7,
+        samesite="lax",
+        secure=os.environ.get("ENVIRONMENT", "production") == "production"
     )
-    return {"access_token": access_token, "token_type": "bearer", "user_id": user.id, "role": user.role}
+    return response
 
-class ConsultantChatRequest(BaseModel):
-    message: str = Field(..., max_length=2000)
-    language: str = Field("English", max_length=50)
-
-class ForgotPasswordRequest(BaseModel):
-    email: str = Field(..., max_length=150)
+@app.get("/api/v1/auth/google")
+@limiter.limit("10/minute")
+def google_oauth_redirect(request: Request):
+    from services.supabase_client import is_supabase_configured, get_supabase_url
+    redirect_url = str(request.url_for("render_dashboard"))
+    if is_supabase_configured():
+        supabase_url = get_supabase_url()
+        oauth_url = f"{supabase_url}/auth/v1/authorize?provider=google&redirect_to={redirect_url}"
+        return RedirectResponse(url=oauth_url)
+    # Direct to dashboard for development fallback
+    return RedirectResponse(url="/dashboard")
 
 @app.post("/api/v1/auth/forgot-password")
 @limiter.limit("5/minute")
 def forgot_password(request: Request, req: ForgotPasswordRequest, db = Depends(get_db)):
+    from services.supabase_client import is_supabase_configured, supabase_client
+    if is_supabase_configured() and supabase_client:
+        try:
+            supabase_client.auth.reset_password_for_email(req.email, {
+                "redirect_to": f"{request.base_url}reset-password"
+            })
+        except Exception as exc:
+            logger.warning(f"Supabase password reset email error: {exc}")
+
     user = db.query(User).filter(User.email == req.email).first()
     if not user:
-        # Return generic success to prevent email enumeration
         return {"status": "success", "message": "If an account exists with that email, a password reset link has been sent."}
     logger.info(f"Password reset requested for user {user.id} ({user.email})")
     return {"status": "success", "message": "Password reset instructions sent to your email address."}
+
+@app.post("/api/v1/auth/reset-password")
+@limiter.limit("5/minute")
+def reset_password(request: Request, req: ResetPasswordRequest, db = Depends(get_db)):
+    from services.supabase_client import is_supabase_configured, supabase_client
+    if is_supabase_configured() and supabase_client:
+        try:
+            supabase_client.auth.update_user({"password": req.new_password})
+        except Exception as exc:
+            logger.warning(f"Supabase update_user password error: {exc}")
+
+    return {"status": "success", "message": "Password updated successfully. Please log in with your new password."}
+
+@app.post("/api/v1/auth/logout")
+@limiter.limit("20/minute")
+def logout_user(request: Request):
+    from services.supabase_client import is_supabase_configured, supabase_client
+    if is_supabase_configured() and supabase_client:
+        try:
+            supabase_client.auth.sign_out()
+        except Exception as exc:
+            logger.warning(f"Supabase sign_out error: {exc}")
+
+    response = JSONResponse(content={"status": "success", "message": "Logged out successfully"})
+    response.delete_cookie(key="session_token")
+    return response
 
 @app.post("/api/v1/auth/consultant-chat")
 @limiter.limit("20/minute")

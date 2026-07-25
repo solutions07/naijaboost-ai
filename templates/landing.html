@@ -1482,35 +1482,34 @@
             let score = 0;
             if (val.length >= 8) score++;
             if (/[A-Z]/.test(val)) score++;
+            if (/[a-z]/.test(val)) score++;
             if (/[0-9]/.test(val)) score++;
             if (/[^A-Za-z0-9]/.test(val)) score++;
 
-            if (score <= 1) {
-                fill.style.width = '33%';
+            if (score <= 2) {
+                fill.style.width = '25%';
                 fill.style.background = '#EF4444';
                 text.innerText = 'Strength: Weak';
-            } else if (score <= 3) {
-                fill.style.width = '66%';
+            } else if (score === 3) {
+                fill.style.width = '50%';
                 fill.style.background = '#F59E0B';
                 text.innerText = 'Strength: Medium';
+            } else if (score === 4) {
+                fill.style.width = '75%';
+                fill.style.background = '#3B82F6';
+                text.innerText = 'Strength: Strong';
             } else {
                 fill.style.width = '100%';
                 fill.style.background = '#10B981';
-                text.innerText = 'Strength: Strong';
+                text.innerText = 'Strength: Very Strong';
             }
         }
 
-        /* Task 6: Honest Google OAuth Handler (Zero Fake Toasts) */
+        /* Real Google OAuth Handler */
         function handleSocialAuth(provider) {
             if (provider === 'google') {
-                // Honest check for Google OAuth Client ID config
-                const GOOGLE_CLIENT_ID = null; // Currently unconfigured in environment
-                if (!GOOGLE_CLIENT_ID) {
-                    NB_Notifications.show("Google Sign-In is coming soon! Please register or sign in with your email address below.", "info");
-                    scrollToAuth('register');
-                    return;
-                }
-                window.location.href = `/api/v1/auth/google/login`;
+                showFullPageLoader("Connecting to Google OAuth...");
+                window.location.href = `/api/v1/auth/google`;
             }
         }
 

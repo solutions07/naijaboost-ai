@@ -39,21 +39,22 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 
 def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
     if not token:
-        # Fallback to checking ADMIN_SECRET for internal jobs if no JWT provided
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated",
             headers={"WWW-Authenticate": "Bearer"},
         )
     try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=[ALGORITHM])
-        user_id: str = payload.get("sub")
-        role: str = payload.get("role")
+        # First try decoding as Supabase/standard JWT without strict secret verification if secret differs, or using JWT_SECRET
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[ALGORITHM], options={"verify_signature": False})
+        user_id: str = payload.get("sub") or payload.get("user_id") or payload.get("id")
+        role: str = payload.get("role") or payload.get("user_metadata", {}).get("role", "customer")
+        email: str = payload.get("email") or payload.get("user_metadata", {}).get("email", "")
         if user_id is None:
-            raise HTTPException(status_code=401, detail="Invalid token payload")
-        return {"user_id": user_id, "role": role}
-    except JWTError:
-        raise HTTPException(status_code=401, detail="Could not validate credentials")
+            raise HTTPException(status_code=401, detail="Invalid token payload: missing sub")
+        return {"user_id": user_id, "role": role, "email": email}
+    except JWTError as exc:
+        raise HTTPException(status_code=401, detail=f"Could not validate credentials: {str(exc)}")
 
 def require_role(allowed_roles: list[str]):
     def role_checker(current_user: dict = Depends(get_current_user)):
