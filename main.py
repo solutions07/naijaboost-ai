@@ -29,11 +29,10 @@ from auth_engine import check_admin_auth, get_password_hash, verify_password, cr
 from models import User, Wallet, Base
 from routing_engine import routing_engine
 
-import google.cloud.logging
-
 def setup_cloud_logging():
     if os.environ.get("ENVIRONMENT", "production") == "production":
         try:
+            import google.cloud.logging
             client = google.cloud.logging.Client()
             client.setup_logging()
         except Exception:
