@@ -28,7 +28,7 @@ steps:
       - '--remove-env-vars'
       - 'PAYSTACK_PUBLIC_KEY,PAYSTACK_SECRET_KEY'
       - '--update-secrets'
-      - 'DATABASE_URL=naijaboost-prod-db-url:latest,PAYSTACK_SECRET_KEY=naijaboost-paystack-secret:latest,PAYSTACK_PUBLIC_KEY=naijaboost-paystack-public:latest,OPENAI_API_KEY=naijaboost-openai-api-key:latest,JWT_SECRET=naijaboost-jwt-secret:latest,MTP_API_KEY=naijaboost-mtp-api-key:latest,ADMIN_SECRET=naijaboost-admin-secret:latest,SUPABASE_URL=SUPABASE_URL:latest,SUPABASE_ANON_KEY=SUPABASE_ANON_KEY:latest,SUPABASE_SERVICE_ROLE_KEY=SUPABASE_SERVICE_ROLE_KEY:latest'
+      - 'DATABASE_URL=naijaboost-prod-db-url:latest,PAYSTACK_SECRET_KEY=naijaboost-paystack-secret:latest,PAYSTACK_PUBLIC_KEY=naijaboost-paystack-public:latest,OPENAI_API_KEY=naijaboost-openai-api-key:latest,JWT_SECRET=naijaboost-jwt-secret:latest,MTP_API_KEY=naijaboost-mtp-api-key:latest,ADMIN_SECRET=naijaboost-admin-secret:latest'
 
 images:
   - 'gcr.io/$PROJECT_ID/naijaboost-ai'
