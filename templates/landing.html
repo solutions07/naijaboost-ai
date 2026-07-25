@@ -8,51 +8,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     {% include 'components/base/styles.html' %}
     <style>
-        /* Modern Glassmorphic Theme & Typography */
-        :root {
-            --bg-dark: #07090E;
-            --bg-card: rgba(15, 18, 26, 0.75);
-            --bg-glass: rgba(255, 255, 255, 0.04);
-            --border-glass: rgba(251, 145, 41, 0.30);
-            --border-neon: rgba(0, 255, 136, 0.35);
-            --accent-orange: #FB9129;
-            --accent-orange-hover: #ff9e3f;
-            --accent-glow: rgba(251, 145, 41, 0.45);
-            --text-primary: #FFFFFF;
-            --text-secondary: #B0B0C0;
-            --text-muted: #7A7A8E;
-            --success: #10B981;
-            --danger: #EF4444;
-            --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-
-        html, body {
-            overflow-anchor: none;
-            -webkit-overflow-scrolling: touch;
-            scroll-behavior: smooth;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-primary);
-            font-family: var(--font-body);
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-            overflow-anchor: none;
-        }
-
-        /* Sticky Header */
+        /* Consolidated Component Styles - Deep Charcoal Background var(--bg-dark) */
         .landing-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1.25rem 2.5rem;
+            padding: var(--space-md) var(--space-xl);
             background: rgba(7, 9, 14, 0.85);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid var(--border-subtle);
             position: sticky;
             top: 0;
             z-index: 100;
@@ -64,7 +29,7 @@
         .brand-section {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: var(--space-sm);
         }
 
         .brand-logo {
@@ -75,7 +40,7 @@
             font-size: 1.25rem;
             width: 42px;
             height: 42px;
-            border-radius: 12px;
+            border-radius: var(--radius-sm);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -94,7 +59,7 @@
 
         .landing-nav {
             display: flex;
-            gap: 1.75rem;
+            gap: var(--space-lg);
             align-items: center;
         }
 
@@ -104,7 +69,7 @@
             font-family: var(--font-main);
             font-weight: 500;
             font-size: 0.95rem;
-            transition: color 0.2s;
+            transition: var(--transition-fast);
         }
 
         .landing-nav a:hover {
@@ -113,19 +78,19 @@
 
         .nav-btn-group {
             display: flex;
-            gap: 0.75rem;
+            gap: var(--space-sm);
         }
 
         .btn-nav-outline {
             background: transparent;
             border: 1px solid var(--border-glass);
             color: #fff;
-            padding: 0.6rem 1.25rem;
-            border-radius: 12px;
+            padding: 0.6rem var(--space-md);
+            border-radius: var(--radius-md);
             font-family: var(--font-main);
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: var(--transition-fast);
             touch-action: manipulation;
         }
 
@@ -136,7 +101,7 @@
 
         /* Hero Section */
         .hero-section {
-            padding: 5rem 1.5rem 3rem 1.5rem;
+            padding: var(--space-2xl) var(--space-md) var(--space-xl) var(--space-md);
             text-align: center;
             max-width: 960px;
             margin: 0 auto;
@@ -147,15 +112,15 @@
         .hero-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: var(--space-sm);
             background: rgba(251, 145, 41, 0.1);
             border: 1px solid var(--border-glass);
-            padding: 0.5rem 1.25rem;
-            border-radius: 30px;
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-pill);
             font-size: 0.85rem;
             color: var(--accent-orange);
             font-weight: 600;
-            margin-bottom: 1.75rem;
+            margin-bottom: var(--space-lg);
             will-change: transform, opacity;
             transform: translateZ(0);
             box-shadow: 0 0 15px rgba(251, 145, 41, 0.3);
@@ -172,7 +137,7 @@
             font-size: clamp(2.5rem, 6vw, 4.2rem);
             font-weight: 800;
             line-height: 1.15;
-            margin: 0 0 0.75rem 0;
+            margin: 0 0 var(--space-sm) 0;
             background: linear-gradient(135deg, #FFFFFF 40%, var(--accent-orange) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -184,14 +149,14 @@
             font-weight: 700;
             color: var(--accent-orange);
             letter-spacing: 0.5px;
-            margin-bottom: 1.75rem;
+            margin-bottom: var(--space-lg);
             text-shadow: 0 0 20px rgba(251, 145, 41, 0.3);
         }
 
         .hero-section p {
             font-size: clamp(1.05rem, 2.5vw, 1.2rem);
             color: var(--text-secondary);
-            margin: 0 auto 2.5rem auto;
+            margin: 0 auto var(--space-xl) auto;
             max-width: 760px;
             line-height: 1.6;
         }
@@ -199,9 +164,9 @@
         .hero-actions {
             display: flex;
             justify-content: center;
-            gap: 1rem;
+            gap: var(--space-md);
             flex-wrap: wrap;
-            margin-bottom: 3rem;
+            margin-bottom: var(--space-xl);
         }
 
         .btn-hero-primary {
@@ -210,12 +175,13 @@
             font-family: var(--font-main);
             font-weight: 700;
             font-size: 1.1rem;
-            padding: 1rem 2.25rem;
-            border-radius: 14px;
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-md);
             border: none;
             cursor: pointer;
-            box-shadow: 0 10px 30px var(--accent-glow);
-            transition: all 0.25s ease;
+            box-shadow: var(--shadow-glow);
+            transition: var(--transition-fast);
+            touch-action: manipulation;
         }
 
         .btn-hero-primary:hover {
@@ -230,13 +196,14 @@
             font-family: var(--font-main);
             font-weight: 600;
             font-size: 1.1rem;
-            padding: 1rem 2rem;
-            border-radius: 14px;
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            transition: all 0.2s ease;
+            gap: var(--space-sm);
+            transition: var(--transition-fast);
+            touch-action: manipulation;
         }
 
         .btn-hero-secondary:hover {
@@ -249,18 +216,19 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 2rem;
+            gap: var(--space-xl);
             flex-wrap: wrap;
-            padding: 1.5rem 2rem;
+            padding: var(--space-lg) var(--space-xl);
             background: rgba(15, 18, 26, 0.5);
-            border-y: 1px solid rgba(255, 255, 255, 0.05);
-            margin-bottom: 4rem;
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: var(--space-2xl);
         }
 
         .trust-badge {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: var(--space-sm);
             font-size: 0.88rem;
             color: var(--text-secondary);
             font-weight: 500;
@@ -273,16 +241,16 @@
         /* Auth Container Card */
         .auth-container {
             max-width: 480px;
-            margin: 0 auto 6rem auto;
-            padding: 0 1rem;
+            margin: 0 auto var(--space-3xl) auto;
+            padding: 0 var(--space-md);
         }
 
         .auth-card {
             background: var(--bg-card);
             border: 1px solid var(--border-glass);
-            border-radius: 28px;
-            padding: 2.5rem;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-card);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
             position: relative;
