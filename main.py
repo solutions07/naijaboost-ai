@@ -108,6 +108,8 @@ class UserLogin(BaseModel):
 class ForgotPasswordRequest(BaseModel):
     email: str = Field(..., max_length=150)
 
+APP_BASE_URL = os.environ.get("APP_BASE_URL", "https://boost.amdsolutions007.com").rstrip('/')
+
 class ResendVerificationRequest(BaseModel):
     email: str = Field(..., max_length=150)
 
@@ -126,7 +128,11 @@ def resend_verification_email(request: Request, req: ResendVerificationRequest):
     from services.supabase_client import is_supabase_configured, supabase_client
     if is_supabase_configured() and supabase_client:
         try:
-            supabase_client.auth.resend({"type": "signup", "email": req.email})
+            supabase_client.auth.resend({
+                "type": "signup",
+                "email": req.email,
+                "options": {"email_redirect_to": f"{APP_BASE_URL}/dashboard"}
+            })
             return {"status": "success", "message": "Verification email resent successfully. Please check your inbox."}
         except Exception as exc:
             logger.warning(f"Supabase resend verification error: {exc}")
@@ -159,7 +165,11 @@ def register_user(request: Request, req: UserRegister, db = Depends(get_db)):
             try:
                 from services.supabase_client import supabase_client
                 if supabase_client:
-                    client_res = supabase_client.auth.sign_up({"email": req.email, "password": req.password})
+                    client_res = supabase_client.auth.sign_up({
+                        "email": req.email,
+                        "password": req.password,
+                        "options": {"email_redirect_to": f"{APP_BASE_URL}/dashboard"}
+                    })
                     if client_res and client_res.user:
                         supabase_user_id = client_res.user.id
             except Exception as inner_exc:
@@ -253,13 +263,13 @@ def login_user(request: Request, req: UserLogin, db = Depends(get_db)):
 @limiter.limit("10/minute")
 def google_oauth_redirect(request: Request):
     from services.supabase_client import is_supabase_configured, get_supabase_url
-    redirect_url = str(request.url_for("render_dashboard"))
+    redirect_url = f"{APP_BASE_URL}/dashboard"
     if is_supabase_configured():
         supabase_url = get_supabase_url()
         oauth_url = f"{supabase_url}/auth/v1/authorize?provider=google&redirect_to={redirect_url}"
         return RedirectResponse(url=oauth_url)
     # Direct to dashboard for development fallback
-    return RedirectResponse(url="/dashboard")
+    return RedirectResponse(url=redirect_url)
 
 @app.post("/api/v1/auth/forgot-password")
 @limiter.limit("5/minute")
@@ -267,8 +277,9 @@ def forgot_password(request: Request, req: ForgotPasswordRequest, db = Depends(g
     from services.supabase_client import is_supabase_configured, supabase_client
     if is_supabase_configured() and supabase_client:
         try:
+            redirect_url = f"{APP_BASE_URL}/reset-password"
             supabase_client.auth.reset_password_for_email(req.email, {
-                "redirect_to": f"{request.base_url}reset-password"
+                "redirect_to": redirect_url
             })
         except Exception as exc:
             logger.warning(f"Supabase password reset email error: {exc}")
