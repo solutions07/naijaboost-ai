@@ -27,6 +27,12 @@
             --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
+        html, body {
+            overflow-anchor: none;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
         body {
             background-color: var(--bg-dark);
             color: var(--text-primary);
@@ -34,6 +40,7 @@
             margin: 0;
             padding: 0;
             overflow-x: hidden;
+            overflow-anchor: none;
         }
 
         /* Sticky Header */
@@ -49,6 +56,9 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            will-change: transform;
+            transform: translateZ(0);
+            overflow-anchor: none;
         }
 
         .brand-section {
@@ -116,6 +126,7 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
+            touch-action: manipulation;
         }
 
         .btn-nav-outline:hover {
@@ -130,6 +141,7 @@
             max-width: 960px;
             margin: 0 auto;
             position: relative;
+            overflow-anchor: none;
         }
 
         .hero-pill {
@@ -144,12 +156,15 @@
             color: var(--accent-orange);
             font-weight: 600;
             margin-bottom: 1.75rem;
-            animation: pulse-glow 3s infinite alternate;
+            will-change: transform, opacity;
+            transform: translateZ(0);
+            box-shadow: 0 0 15px rgba(251, 145, 41, 0.3);
+            animation: pulse-glow 3s infinite alternate ease-in-out;
         }
 
         @keyframes pulse-glow {
-            0% { box-shadow: 0 0 10px rgba(251, 145, 41, 0.2); }
-            100% { box-shadow: 0 0 25px rgba(251, 145, 41, 0.5); }
+            0% { opacity: 0.85; transform: scale(1) translateZ(0); }
+            100% { opacity: 1; transform: scale(1.04) translateZ(0); }
         }
 
         .hero-section h1 {
@@ -741,17 +756,20 @@
             cursor: pointer;
             box-shadow: 0 10px 30px rgba(251, 145, 41, 0.5);
             transition: all 0.3s ease;
-            animation: pulse-fab 2.5s infinite;
+            will-change: transform;
+            transform: translateZ(0);
+            touch-action: manipulation;
+            animation: pulse-fab 2.5s infinite ease-in-out;
         }
 
         @keyframes pulse-fab {
-            0% { box-shadow: 0 0 0 0 rgba(251, 145, 41, 0.6); }
-            70% { box-shadow: 0 0 0 18px rgba(251, 145, 41, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(251, 145, 41, 0); }
+            0% { transform: scale(1) translateZ(0); box-shadow: 0 5px 20px rgba(251, 145, 41, 0.4); }
+            50% { transform: scale(1.06) translateZ(0); box-shadow: 0 10px 30px rgba(251, 145, 41, 0.7); }
+            100% { transform: scale(1) translateZ(0); box-shadow: 0 5px 20px rgba(251, 145, 41, 0.4); }
         }
 
         .ai-assistant-fab:hover {
-            transform: scale(1.08);
+            transform: scale(1.08) translateZ(0);
             box-shadow: 0 15px 35px rgba(251, 145, 41, 0.7);
         }
 
@@ -1043,9 +1061,9 @@
     <main>
         <!-- Hero Section -->
         <section class="hero-section">
-            <!-- Task 1: Replaced Dual-Brain AI pill with Work Smartly. Spend Wisely. -->
+            <!-- Task 3: Top Trust Badge (AI-Powered Growth Platform) -->
             <div class="hero-pill">
-                <span>⚡</span> Work Smartly. Spend Wisely.
+                <span>🚀</span> AI-Powered Growth Platform
             </div>
 
             <!-- Task 8: Hero Headline & Brand Slogan Integration -->

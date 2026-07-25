@@ -17,6 +17,12 @@
         --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    html, body {
+        overflow-anchor: none;
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+    }
+
     * {
         box-sizing: border-box;
         margin: 0;
@@ -46,6 +52,8 @@
         position: sticky;
         top: 0;
         z-index: 100;
+        will-change: transform;
+        transform: translateZ(0);
         display: flex;
         justify-content: space-between;
         align-items: center;
