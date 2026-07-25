@@ -171,29 +171,29 @@ def consultant_chat(request: Request, payload: ConsultantChatRequest):
         return {
             "status": "success",
             "requires_auth": True,
-            "reply": "To build your campaign, fund your wallet, or access your live dashboard, please create your free account or sign in.",
+            "reply": "To build campaigns, fund your wallet, or access your live dashboard, please create your free account or sign in below.",
             "cta_action": "open_auth"
         }
         
     # 2. Knowledge Base FAQ responses
     if "what is" in msg or "who are" in msg or "naijaboost" in msg:
-        reply = "NaijaBoost AI is Africa's first AI-powered Social Media Marketing & Brand Building platform. We connect Nigerian entrepreneurs, musicians, and creators directly to top-tier global SMM wholesalers using intelligent AI routing and voice dictation."
+        reply = "NaijaBoost AI is Africa's leading AI-powered social media marketing and brand growth platform. Work Smartly. Spend Wisely. We empower entrepreneurs, creators, and businesses to scale their presence across top digital networks effortlessly."
     elif "voice" in msg or "speech" in msg or "language" in msg or "pidgin" in msg:
-        reply = "Our Voice-to-Prompt AI allows you to speak naturally in English, Pidgin, Yoruba, Hausa, or Igbo! The AI transcribes your spoken goals and converts them into optimized, cost-effective campaigns instantly."
+        reply = "Our Voice-to-Prompt AI lets you dictate your goals naturally in English, Pidgin, Yoruba, Hausa, or Igbo! The AI interprets your spoken objectives and configures targeted campaigns automatically."
     elif "different" in msg or "smm panel" in msg or "why" in msg:
-        reply = "Unlike traditional manual SMM panels, NaijaBoost AI automatically scans multiple Category-A wholesalers in real-time to find the fastest delivery at the absolute lowest wholesale price—guaranteeing 250ms instant dispatch and sub-second reliability."
+        reply = "Unlike traditional manual panels, NaijaBoost AI uses intelligent automation to find the fastest, highest-quality delivery at direct wholesale rates—delivering rapid turnaround and 100% transparent pricing."
     elif "platform" in msg or "support" in msg or "where" in msg:
         reply = "We support all major social & streaming platforms including YouTube, TikTok, Instagram, Facebook, Spotify, Apple Music, Audiomack, SoundCloud, and X (Twitter)."
     elif "fast" in msg or "delivery" in msg or "speed" in msg:
-        reply = "Campaign execution begins within 250 milliseconds of authorization! Our automated routing engine monitors provider SLAs to ensure rapid, organic-looking growth."
+        reply = "Campaign processing begins immediately upon authorization! Our automated infrastructure ensures reliable, high-speed execution so your content starts growing right away."
     elif "music" in msg or "song" in msg or "artist" in msg:
-        reply = "For musicians, NaijaBoost AI configures multi-platform release campaigns across Spotify, Apple Music, Audiomack, YouTube, and TikTok to help your tracks trend locally and globally."
+        reply = "For artists and labels, NaijaBoost AI creates tailored release promotion packages across Spotify, Apple Music, Audiomack, YouTube, and TikTok to maximize streams and audience reach."
     elif "cost" in msg or "price" in msg or "naira" in msg or "cheap" in msg:
-        reply = "NaijaBoost AI passes wholesale rates directly to you! Services start at fractions of a kobo per view/stream. You pay in Nigerian Naira (NGN) via Paystack with zero hidden fees."
+        reply = "NaijaBoost AI offers direct wholesale pricing with zero markup! You can start campaigns with modest budgets and pay conveniently in Nigerian Naira (NGN) via Paystack."
     elif "paystack" in msg or "secure" in msg or "payment" in msg:
-        reply = "100% secure! All payments are processed through PCI-DSS compliant Paystack gateway with bank-grade 256-bit SSL encryption. We never store card numbers or private credentials."
+        reply = "100% secure! All payments are processed through PCI-DSS compliant Paystack gateway with bank-grade 256-bit SSL encryption. We never store card details or private passwords."
     else:
-        reply = f"NaijaBoost AI is designed to help you build your brand and boost your hustle! Ask me about our Voice-to-Prompt AI, pricing, supported platforms, or how to get started."
+        reply = "NaijaBoost AI is here to help you work smartly and spend wisely! Ask me about our platform capabilities, music promotion, pricing, or how to get started."
         
     return {
         "status": "success",

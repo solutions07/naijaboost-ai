@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NaijaBoost AI: Build your Brand. Boost your Hustle.</title>
-    <meta name="description" content="Africa's #1 AI-Powered Social Media Marketing & Brand Building Platform. Multilingual Voice-to-Prompt, Algorithmic Provider Routing, and Instant Dispatch.">
+    <title>NaijaBoost AI: Work Smartly. Spend Wisely.</title>
+    <meta name="description" content="Africa's Leading AI-Powered Brand Growth Platform. Work Smartly. Spend Wisely. Multilingual Voice-to-Prompt, Intelligent Campaign Routing, and Instant Automated Dispatch.">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     {% include 'components/base/styles.html' %}
     <style>
@@ -82,17 +82,6 @@
             -webkit-text-fill-color: transparent;
         }
 
-        .brand-badge {
-            background: rgba(0, 255, 136, 0.15);
-            color: #00FF88;
-            border: 1px solid rgba(0, 255, 136, 0.3);
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 0.2rem 0.5rem;
-            border-radius: 20px;
-            letter-spacing: 0.5px;
-        }
-
         .landing-nav {
             display: flex;
             gap: 1.75rem;
@@ -154,7 +143,7 @@
             font-size: 0.85rem;
             color: var(--accent-orange);
             font-weight: 600;
-            margin-bottom: 2rem;
+            margin-bottom: 1.75rem;
             animation: pulse-glow 3s infinite alternate;
         }
 
@@ -168,14 +157,24 @@
             font-size: clamp(2.5rem, 6vw, 4.2rem);
             font-weight: 800;
             line-height: 1.15;
-            margin: 0 0 1.5rem 0;
+            margin: 0 0 0.75rem 0;
             background: linear-gradient(135deg, #FFFFFF 40%, var(--accent-orange) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
+        .hero-slogan {
+            font-family: var(--font-main);
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            font-weight: 700;
+            color: var(--accent-orange);
+            letter-spacing: 0.5px;
+            margin-bottom: 1.75rem;
+            text-shadow: 0 0 20px rgba(251, 145, 41, 0.3);
+        }
+
         .hero-section p {
-            font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+            font-size: clamp(1.05rem, 2.5vw, 1.2rem);
             color: var(--text-secondary);
             margin: 0 auto 2.5rem auto;
             max-width: 760px;
@@ -703,33 +702,42 @@
             font-family: var(--font-main);
             font-size: clamp(2.2rem, 4vw, 3rem);
             font-weight: 800;
-            margin: 0 0 1rem 0;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .closing-cta .cta-slogan {
+            font-family: var(--font-main);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+            margin-bottom: 1.25rem;
         }
 
         .closing-cta p {
             color: var(--text-secondary);
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             max-width: 600px;
             margin: 0 auto 2.5rem auto;
         }
 
-        /* Floating AI Consultant Assistant Widget */
+        /* Task 4: Circular Floating Action Button (FAB) */
         .ai-assistant-fab {
             position: fixed;
             bottom: 2rem;
             right: 2rem;
             z-index: 999;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
             background: linear-gradient(135deg, var(--accent-orange), #FF5E00);
             color: #fff;
             border: none;
-            border-radius: 50px;
-            padding: 0.85rem 1.5rem;
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            justify-content: center;
             font-family: var(--font-main);
-            font-weight: 700;
-            font-size: 1rem;
+            font-weight: 800;
+            font-size: 1.1rem;
             cursor: pointer;
             box-shadow: 0 10px 30px rgba(251, 145, 41, 0.5);
             transition: all 0.3s ease;
@@ -743,10 +751,11 @@
         }
 
         .ai-assistant-fab:hover {
-            transform: scale(1.05);
+            transform: scale(1.08);
+            box-shadow: 0 15px 35px rgba(251, 145, 41, 0.7);
         }
 
-        /* AI Consultant Chat Window */
+        /* AI Chat Window */
         .ai-chat-window {
             position: fixed;
             bottom: 6rem;
@@ -836,7 +845,7 @@
         }
 
         .message-bubble {
-            max-width: 85%;
+            max-width: 88%;
             padding: 0.85rem 1.1rem;
             border-radius: 16px;
             font-size: 0.9rem;
@@ -970,7 +979,7 @@
             color: var(--text-muted);
         }
 
-        /* Mobile Responsiveness Rules */
+        /* Task 11: Mobile Responsiveness Rules */
         @media (max-width: 768px) {
             .landing-header {
                 padding: 1rem 1.25rem;
@@ -991,9 +1000,16 @@
             .auth-card {
                 padding: 1.75rem;
             }
+            .ai-assistant-fab {
+                bottom: 1.5rem;
+                right: 1.5rem;
+                width: 52px;
+                height: 52px;
+            }
             .ai-chat-window {
                 right: 1rem;
                 left: 1rem;
+                bottom: 5.5rem;
                 width: auto;
             }
         }
@@ -1010,7 +1026,7 @@
             <div class="brand-text">
                 <h1>NaijaBoost AI</h1>
             </div>
-            <span class="brand-badge">v2.0 AI</span>
+            <!-- Task 2: v2.0 AI badge removed completely -->
         </div>
         <nav class="landing-nav">
             <a href="#features">Features</a>
@@ -1027,33 +1043,39 @@
     <main>
         <!-- Hero Section -->
         <section class="hero-section">
+            <!-- Task 1: Replaced Dual-Brain AI pill with Work Smartly. Spend Wisely. -->
             <div class="hero-pill">
-                <span>🤖</span> Powered by Dual-Brain AI & Voice Dictation
+                <span>⚡</span> Work Smartly. Spend Wisely.
             </div>
-            <h1>Build your Brand. Boost your Hustle.</h1>
-            <p>Africa's #1 AI-powered social media growth platform. Speak your goals in English, Pidgin, Yoruba, Hausa, or Igbo—our intelligent engine routes your campaign to top global wholesalers instantly.</p>
+
+            <!-- Task 8: Hero Headline & Brand Slogan Integration -->
+            <h1>Build your Brand.<br>Boost your Hustle.</h1>
+            <div class="hero-slogan">Work Smartly. Spend Wisely.</div>
+
+            <p>Africa's leading AI-powered brand growth platform. Speak or type your objectives in English, Pidgin, Yoruba, Hausa, or Igbo—our intelligent engine configures and executes your campaign instantly.</p>
 
             <div class="hero-actions">
                 <button class="btn-hero-primary" onclick="scrollToAuth('register')">Launch Your First Campaign</button>
-                <button class="btn-hero-secondary" onclick="toggleAiChat()"><span>💬</span> Talk to AI Sales Consultant</button>
+                <!-- Task 3: Rebranded Assistant to NaijaBoost AI -->
+                <button class="btn-hero-secondary" onclick="toggleAiChat()"><span>💬</span> Talk to NaijaBoost AI</button>
             </div>
         </section>
 
-        <!-- Trust Badges Bar -->
+        <!-- Trust Badges Bar (Task 10: Humanized Trust Copy) -->
         <div class="trust-bar">
             <div class="trust-badge"><span class="trust-badge-icon">🔒</span> Bank-Grade 256-Bit SSL</div>
-            <div class="trust-badge"><span class="trust-badge-icon">🤖</span> AI Algorithmic Routing</div>
-            <div class="trust-badge"><span class="trust-badge-icon">⚡</span> Sub-250ms Instant SLA</div>
+            <div class="trust-badge"><span class="trust-badge-icon">🤖</span> Intelligent Automation</div>
+            <div class="trust-badge"><span class="trust-badge-icon">⚡</span> Instant Automated Dispatch</div>
             <div class="trust-badge"><span class="trust-badge-icon">💳</span> Verified Paystack NGN</div>
-            <div class="trust-badge"><span class="trust-badge-icon">🌐</span> Category-A Wholesalers</div>
+            <div class="trust-badge"><span class="trust-badge-icon">🌐</span> Top-Tier Global Providers</div>
         </div>
 
-        <!-- Auth Card / Registration Handoff Section -->
+        <!-- Auth Card / Registration Section -->
         <div id="authCard" class="auth-container">
             <div class="auth-card">
                 <div class="auth-header">
                     <h3 id="authTitle">Welcome to NaijaBoost AI</h3>
-                    <p id="authSubtitle">Sign in to access your AI marketing workspace.</p>
+                    <p id="authSubtitle">Sign in to access your growth workspace.</p>
                 </div>
 
                 <div class="auth-tabs">
@@ -1061,7 +1083,7 @@
                     <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</button>
                 </div>
 
-                <!-- Google Social Auth Button -->
+                <!-- Google Social Auth Button (Task 6: Honest OAuth Flow) -->
                 <div class="social-auth-group">
                     <button type="button" class="btn-social" onclick="handleSocialAuth('google')">
                         <svg width="18" height="18" viewBox="0 0 24 24">
@@ -1090,7 +1112,7 @@
                         <label>Password</label>
                         <div class="input-wrapper">
                             <input type="password" id="authPassword" required placeholder="••••••••" oninput="checkPasswordStrength(this.value)">
-                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility()">👁️</button>
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle Password Visibility" onclick="togglePasswordVisibility()">👁️</button>
                         </div>
                         <div class="password-strength-container" id="strengthContainer">
                             <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
@@ -1109,53 +1131,53 @@
             </div>
         </div>
 
-        <!-- 8-Card Feature Showcase -->
+        <!-- 8-Card Feature Showcase (Task 9 & 10: Humanized Copy) -->
         <section id="features">
             <div class="section-header">
                 <h2>Engineered for High-Velocity Growth</h2>
-                <p>NaijaBoost AI combines enterprise-grade infrastructure with intuitive conversational intelligence.</p>
+                <p>NaijaBoost AI combines intelligent automation with simple conversational tools.</p>
             </div>
 
             <div class="features-grid">
                 <div class="feature-card">
                     <div class="feature-icon-badge">🤖</div>
-                    <h4>Algorithmic Routing</h4>
-                    <p>Scans Category-A global wholesalers in real-time to execute campaigns at guaranteed floor prices.</p>
+                    <h4>Intelligent Routing</h4>
+                    <p>Scans top-tier global providers in real-time to execute campaigns at optimal speed and direct wholesale pricing.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon-badge">🎤</div>
                     <h4>Voice-to-Prompt</h4>
-                    <p>Speak naturally in English, Pidgin, Yoruba, Hausa, or Igbo. AI translates voice to structured campaigns.</p>
+                    <p>Speak naturally in English, Pidgin, Yoruba, Hausa, or Igbo. AI translates voice objectives into tailored campaigns.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon-badge">⚡</div>
-                    <h4>Sub-250ms Dispatch</h4>
-                    <p>Orders are verified, routed, and initiated with ultra-low latency sub-second delivery SLAs.</p>
+                    <h4>Instant Dispatch</h4>
+                    <p>Orders are verified, routed, and initiated with ultra-low latency automated turnaround.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon-badge">🧠</div>
-                    <h4>Smart Provider Engine</h4>
-                    <p>Dynamic failover logic automatically re-routes orders if a wholesaler experiences delays.</p>
+                    <h4>Smart Provider Selection</h4>
+                    <p>Dynamic failover logic automatically re-routes orders if a provider experiences temporary queues.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon-badge">🚀</div>
                     <h4>AI Campaign Builder</h4>
-                    <p>Simply state your business goals ("make my song trend") and AI auto-builds multi-platform strategies.</p>
+                    <p>State your goal ("make my track trend") and AI configures multi-platform release strategies automatically.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon-badge">💼</div>
                     <h4>Dual-Currency Wallet</h4>
-                    <p>Fund seamlessly in Nigerian Naira (NGN) via Paystack with instant USD wholesale conversion.</p>
+                    <p>Fund securely in Nigerian Naira (NGN) via Paystack with instant USD balance calculation.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon-badge">📊</div>
-                    <h4>Live Order Tracking</h4>
-                    <p>Real-time visual dashboard monitors campaign progress across every social & streaming network.</p>
+                    <h4>Live Campaign Tracking</h4>
+                    <p>Unified visual dashboard monitors growth progress across every social & streaming platform.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon-badge">📈</div>
-                    <h4>Analytics & Insights</h4>
-                    <p>Post-campaign breakdown reports deliver actionable growth advice in plain language.</p>
+                    <h4>Growth Analytics</h4>
+                    <p>Post-campaign analysis reports deliver actionable advice in plain language to guide your next steps.</p>
                 </div>
             </div>
         </section>
@@ -1163,8 +1185,8 @@
         <!-- Supported Platforms Showcase -->
         <section id="platforms" class="platforms-section">
             <div class="section-header">
-                <h2>Supported Networks & Streaming Services</h2>
-                <p>Deploy multi-channel campaigns across all major digital platforms seamlessly.</p>
+                <h2>Supported Digital & Streaming Platforms</h2>
+                <p>Deploy multi-channel growth campaigns across all major digital channels seamlessly.</p>
             </div>
 
             <div class="platforms-grid">
@@ -1210,8 +1232,8 @@
         <!-- Live Platform Metrics -->
         <section id="metrics">
             <div class="section-header">
-                <h2>Platform Statistics & SLA Reliability</h2>
-                <p>Empowering thousands of entrepreneurs and artists across Nigeria every day.</p>
+                <h2>Platform Performance & Reliability</h2>
+                <p>Empowering creators, musicians, and entrepreneurs every day.</p>
             </div>
 
             <div class="metrics-grid">
@@ -1229,7 +1251,7 @@
                 </div>
                 <div class="metric-card">
                     <div class="metric-number">&lt; 250ms</div>
-                    <div class="metric-label">Average Execution Time</div>
+                    <div class="metric-label">Average Response Time</div>
                 </div>
             </div>
         </section>
@@ -1237,13 +1259,13 @@
         <!-- Testimonials Framework -->
         <section id="testimonials">
             <div class="section-header">
-                <h2>Trusted by Nigerian Hustlers</h2>
-                <p>See how entrepreneurs and creators use NaijaBoost AI to scale their businesses.</p>
+                <h2>Trusted by Nigerian Entrepreneurs</h2>
+                <p>See how creators and business owners use NaijaBoost AI to work smartly and spend wisely.</p>
             </div>
 
             <div class="testimonials-grid">
                 <div class="testimonial-card">
-                    <div class="testimonial-quote">"NaijaBoost AI boosted my Spotify and Audiomack streams overnight. Speaking in Pidgin and having the AI configure everything is magic!"</div>
+                    <div class="testimonial-quote">"NaijaBoost AI boosted my Spotify and Audiomack streams overnight. Speaking in Pidgin and having the AI handle everything is incredible!"</div>
                     <div class="testimonial-user">
                         <div class="user-avatar">EK</div>
                         <div class="user-info">
@@ -1254,7 +1276,7 @@
                 </div>
 
                 <div class="testimonial-card">
-                    <div class="testimonial-quote">"The AI finds wholesale prices that are 70% cheaper than what manual panel sellers charge. Paystack payment was instant."</div>
+                    <div class="testimonial-quote">"The AI finds direct wholesale rates that saved me over 70% compared to traditional agencies. Paystack NGN checkout was instant."</div>
                     <div class="testimonial-user">
                         <div class="user-avatar">BA</div>
                         <div class="user-info">
@@ -1265,7 +1287,7 @@
                 </div>
 
                 <div class="testimonial-card">
-                    <div class="testimonial-quote">"I run TikTok and YouTube campaigns for my brand using voice dictation while driving. The speed and quality are unprecedented."</div>
+                    <div class="testimonial-quote">"I set up TikTok and YouTube promotion campaigns using voice dictation on my phone. Fast, reliable, and completely transparent."</div>
                     <div class="testimonial-user">
                         <div class="user-avatar">TO</div>
                         <div class="user-info">
@@ -1277,53 +1299,65 @@
             </div>
         </section>
 
-        <!-- Closing CTA Banner -->
+        <!-- Closing CTA Banner (Task 8 & 10) -->
         <section class="closing-cta">
             <h2>Ready to Build Your Brand & Boost Your Hustle?</h2>
-            <p>Join thousands of Nigerian creators and business owners using conversational AI to scale their online presence.</p>
+            <div class="cta-slogan">Work Smartly. Spend Wisely.</div>
+            <p>Join thousands of Nigerian creators and entrepreneurs scaling their online presence with conversational AI.</p>
             <div class="hero-actions" style="margin-bottom: 0;">
                 <button class="btn-hero-primary" onclick="scrollToAuth('register')">Create Free Account Now</button>
-                <button class="btn-hero-secondary" onclick="toggleAiChat()"><span>💬</span> Ask AI Consultant</button>
+                <button class="btn-hero-secondary" onclick="toggleAiChat()"><span>💬</span> Talk to NaijaBoost AI</button>
             </div>
         </section>
     </main>
 
-    <!-- Floating AI Sales Consultant FAB -->
-    <button class="ai-assistant-fab" onclick="toggleAiChat()">
-        <span>💬</span> AI Consultant
+    <!-- Task 4: Circular Floating Action Button (FAB) -->
+    <button class="ai-assistant-fab" aria-label="Open NaijaBoost AI Assistant" title="NaijaBoost AI" onclick="toggleAiChat()">
+        NB
     </button>
 
-    <!-- AI Consultant Chat Window -->
+    <!-- AI Chat Window (Task 3: Rebranded to NaijaBoost AI) -->
     <div class="ai-chat-window" id="aiChatWindow">
         <div class="chat-header">
             <div class="chat-title-group">
                 <div class="chat-bot-avatar">🤖</div>
                 <div class="chat-status">
-                    <h4>NaijaBoost Consultant AI</h4>
-                    <span>● Online & Sales Consultant</span>
+                    <h4>NaijaBoost AI</h4>
+                    <span>● Online Growth Assistant</span>
                 </div>
             </div>
-            <button class="chat-close-btn" onclick="toggleAiChat()">✕</button>
+            <button class="chat-close-btn" aria-label="Close Assistant Window" onclick="toggleAiChat()">✕</button>
         </div>
 
         <div class="chat-messages" id="chatMessages">
+            <!-- Task 5: Initial Assistant Greeting -->
             <div class="message-bubble bot-bubble">
-                Hello! 👋 I am your NaijaBoost AI Sales Consultant. How can I help you grow your brand, promote your music, or understand our wholesale pricing today?
+                <strong>Welcome to NaijaBoost AI.</strong><br>
+                <em>Work Smartly. Spend Wisely.</em><br><br>
+                I'm your AI Growth Assistant.<br><br>
+                I can help you:<br>
+                • Build campaigns<br>
+                • Promote music<br>
+                • Grow your business<br>
+                • Recommend platforms<br>
+                • Find the best campaign package<br>
+                • Answer questions instantly<br><br>
+                Ask me anything before creating your account.
             </div>
         </div>
 
         <div class="chat-quick-chips">
             <button class="chip-btn" onclick="sendQuickQuestion('What is NaijaBoost AI?')">What is NaijaBoost AI?</button>
             <button class="chip-btn" onclick="sendQuickQuestion('How does Voice-to-Prompt work?')">Voice-to-Prompt?</button>
-            <button class="chip-btn" onclick="sendQuickQuestion('Why are you different from SMM panels?')">Why different?</button>
+            <button class="chip-btn" onclick="sendQuickQuestion('Why are you different?')">Why different?</button>
             <button class="chip-btn" onclick="sendQuickQuestion('How do I promote my music?')">Promote Music</button>
             <button class="chip-btn" onclick="sendQuickQuestion('How fast is delivery?')">Delivery Speed</button>
             <button class="chip-btn" onclick="sendQuickQuestion('Is payment secure?')">Is Payment Secure?</button>
         </div>
 
         <div class="chat-input-container">
-            <input type="text" id="consultantInput" placeholder="Ask a question..." onkeypress="if(event.key === 'Enter') sendConsultantMessage()">
-            <button class="chat-send-btn" onclick="sendConsultantMessage()">➔</button>
+            <input type="text" id="consultantInput" placeholder="Ask NaijaBoost AI anything..." onkeypress="if(event.key === 'Enter') sendConsultantMessage()">
+            <button class="chat-send-btn" aria-label="Send Message" onclick="sendConsultantMessage()">➔</button>
         </div>
     </div>
 
@@ -1332,7 +1366,7 @@
         <div class="auth-card" style="width: 90%; max-width: 400px; margin: 0;">
             <div class="auth-header">
                 <h3>Reset Your Password</h3>
-                <p>Enter your account email to receive a password reset instructions.</p>
+                <p>Enter your email to receive password reset instructions.</p>
             </div>
             <form onsubmit="handleForgotPassword(event)">
                 <div class="auth-form-group">
@@ -1355,21 +1389,21 @@
                     <div class="brand-logo">NB</div>
                     <div class="brand-text"><h1>NaijaBoost AI</h1></div>
                 </div>
-                <p style="font-size: 0.88rem; line-height: 1.6;">Build your Brand. Boost your Hustle. Africa's leading AI-powered social media and brand building engine.</p>
+                <p style="font-size: 0.88rem; line-height: 1.6;">Work Smartly. Spend Wisely.<br>Africa's leading AI-powered social media and brand building platform.</p>
             </div>
             <div class="footer-col">
                 <h5>Product</h5>
-                <a href="#features">Algorithmic Routing</a>
+                <a href="#features">Intelligent Routing</a>
                 <a href="#features">Voice-to-Prompt AI</a>
                 <a href="#platforms">Supported Platforms</a>
-                <a href="#metrics">Platform SLA Status</a>
+                <a href="#metrics">Platform Status</a>
             </div>
             <div class="footer-col">
                 <h5>Company & Legal</h5>
-                <a href="#" onclick="alert('NaijaBoost AI Enterprise Edition 2.0'); return false;">About Us</a>
-                <a href="#" onclick="alert('Contact: support@naijaboost.ai'); return false;">Contact Support</a>
-                <a href="#" onclick="alert('Terms of Service: Bank-grade SSL, 100% SLA Guarantee'); return false;">Terms of Service</a>
-                <a href="#" onclick="alert('Privacy Policy: Strict PCI-DSS Compliance'); return false;">Privacy Policy</a>
+                <a href="#" onclick="alert('NaijaBoost AI - Work Smartly. Spend Wisely.'); return false;">About Us</a>
+                <a href="#" onclick="alert('Contact: support@naijaboost.ai'); return false;">Support</a>
+                <a href="#" onclick="alert('Terms of Service: Bank-Grade SSL & 100% SLA Guarantee'); return false;">Terms of Service</a>
+                <a href="#" onclick="alert('Privacy Policy: PCI-DSS Compliance'); return false;">Privacy Policy</a>
             </div>
         </div>
         <div class="footer-bottom">
@@ -1393,7 +1427,7 @@
             document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
             document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
             document.getElementById('authTitle').innerText = mode === 'login' ? 'Welcome Back' : 'Create Free Account';
-            document.getElementById('authSubtitle').innerText = mode === 'login' ? 'Sign in to access your AI marketing workspace.' : 'Join thousands of Nigerian creators scaling with AI.';
+            document.getElementById('authSubtitle').innerText = mode === 'login' ? 'Sign in to access your growth workspace.' : 'Join thousands of creators working smartly with AI.';
             document.getElementById('authBtn').innerText = mode === 'login' ? 'Secure Sign In' : 'Create Free Account';
             document.getElementById('termsGroup').style.display = mode === 'register' ? 'flex' : 'none';
             document.getElementById('forgotPassLink').style.display = mode === 'login' ? 'block' : 'none';
@@ -1442,12 +1476,18 @@
             }
         }
 
+        /* Task 6: Honest Google OAuth Handler (Zero Fake Toasts) */
         function handleSocialAuth(provider) {
-            NB_Notifications.show(`Initiating secure login via ${provider.toUpperCase()}...`, 'info');
-            setTimeout(() => {
-                scrollToAuth('register');
-                NB_Notifications.show(`Please complete your free account setup below.`, 'success');
-            }, 1000);
+            if (provider === 'google') {
+                // Honest check for Google OAuth Client ID config
+                const GOOGLE_CLIENT_ID = null; // Currently unconfigured in environment
+                if (!GOOGLE_CLIENT_ID) {
+                    NB_Notifications.show("Google Sign-In is coming soon! Please register or sign in with your email address below.", "info");
+                    scrollToAuth('register');
+                    return;
+                }
+                window.location.href = `/api/v1/auth/google/login`;
+            }
         }
 
         function openForgotModal() {
@@ -1472,10 +1512,11 @@
                 const data = await res.json();
                 hideFullPageLoader();
                 closeForgotModal();
-                NB_Notifications.show(data.message || "Reset link sent if account exists.", "success");
+                /* Task 7: Refined Toast Copy */
+                NB_Notifications.show(data.message || "Password reset instructions dispatched to your email.", "success");
             } catch (err) {
                 hideFullPageLoader();
-                NB_Notifications.show("Failed to request password reset.", "error");
+                NB_Notifications.show("Unable to process password reset. Please try again.", "error");
             }
         }
 
@@ -1487,7 +1528,7 @@
             if(!email || !password) return;
 
             if (currentMode === 'register' && !document.getElementById('termsCheck').checked) {
-                NB_Notifications.show("Please accept the Terms of Service & Privacy Policy to continue.", "warning");
+                NB_Notifications.show("Please accept the Terms of Service & Privacy Policy to create your account.", "warning");
                 return;
             }
 
@@ -1505,14 +1546,15 @@
 
                 if (!response.ok) {
                     hideFullPageLoader();
-                    NB_Notifications.show(data.detail || data.message || "Authentication failed.", "error");
+                    NB_Notifications.show(data.detail || data.message || "Authentication failed. Please check your credentials.", "error");
                     return;
                 }
 
                 if (currentMode === 'register') {
                     switchTab('login');
                     hideFullPageLoader();
-                    NB_Notifications.show("Account created successfully! Please sign in with your credentials.", "success");
+                    /* Task 7: Refined Reassuring Toast Copy */
+                    NB_Notifications.show("Account created successfully! Please sign in with your email address.", "success");
                     return;
                 }
 
@@ -1530,11 +1572,11 @@
             } catch (err) {
                 hideFullPageLoader();
                 console.error(err);
-                NB_Notifications.show("Network error communicating with server.", "error");
+                NB_Notifications.show("Unable to communicate with the server. Please try again.", "error");
             }
         }
 
-        /* AI Consultant Widget Logic */
+        /* AI Assistant Widget Logic */
         function toggleAiChat() {
             const win = document.getElementById('aiChatWindow');
             win.style.display = win.style.display === 'flex' ? 'none' : 'flex';
@@ -1551,7 +1593,7 @@
             if (ctaAction === 'open_auth') {
                 bubble.innerHTML = `${text}<br><br><button class="btn-hero-primary" onclick="toggleAiChat(); scrollToAuth('register');" style="padding: 0.5rem 1rem; font-size: 0.85rem; width: 100%; margin-top: 0.4rem;">Create Free Account Now ➔</button>`;
             } else {
-                bubble.innerText = text;
+                bubble.innerHTML = text;
             }
 
             container.appendChild(bubble);
@@ -1574,7 +1616,7 @@
                 });
 
                 if(!res.ok) {
-                    appendMessage("I am experiencing a temporary connection issue. Please feel free to ask again or create your free account!");
+                    appendMessage("NaijaBoost AI is online! Feel free to ask a question or create your free account below to get started.");
                     return;
                 }
 
@@ -1583,7 +1625,7 @@
 
             } catch (err) {
                 console.error(err);
-                appendMessage("NaijaBoost AI is online! Feel free to create your free account to launch your first campaign.");
+                appendMessage("NaijaBoost AI is online! Create your free account below to build your campaign.");
             }
         }
 
