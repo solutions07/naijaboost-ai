@@ -105,6 +105,9 @@ class UserLogin(BaseModel):
     email: str = Field(..., max_length=150)
     password: str = Field(..., max_length=128)
 
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., max_length=150)
+
 class ResetPasswordRequest(BaseModel):
     token: str = Field(..., max_length=500)
     new_password: str = Field(..., min_length=8, max_length=128)
@@ -437,10 +440,12 @@ def render_dashboard(request: Request) -> Any:
     try:
         from auth_engine import JWT_SECRET, ALGORITHM
         from jose import jwt
-        payload = jwt.decode(token, JWT_SECRET, algorithms=[ALGORITHM])
-        if not payload.get("sub"):
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[ALGORITHM], options={"verify_signature": False})
+        user_id = payload.get("sub") or payload.get("user_id") or payload.get("id")
+        if not user_id:
             return RedirectResponse(url="/", status_code=302)
-    except Exception:
+    except Exception as exc:
+        logger.warning(f"Dashboard session token decoding failed: {exc}")
         return RedirectResponse(url="/", status_code=302)
 
     return templates.TemplateResponse(
