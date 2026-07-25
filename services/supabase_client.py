@@ -20,7 +20,7 @@ def get_supabase_url() -> str:
     return os.environ.get("SUPABASE_URL", "")
 
 def get_supabase_anon_key() -> str:
-    return os.environ.get("SUPABASE_ANON_KEY", "")
+    return os.environ.get("SUPABASE_ANON_KEY") or os.environ.get("SUPABASE_PUBLISHABLE_KEY") or ""
 
 def get_supabase_service_role_key() -> str:
     return os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
