@@ -3,17 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NaijaBoost AI: Build your Brand. Boost your Hustle.</title>
+    <title>NaijaBoost AI Dashboard: Command Center</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <meta name="paystack-public-key" id="paystackPubKeyMeta" content="pk_live_82813a06033ca504895388aa775b885131f7ae2e">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="paystack-public-key" id="paystackPubKeyMeta" content="{{ paystack_public_key }}">
     <script src="https://js.paystack.co/v1/inline.js"></script>
     
     <!-- Base Styles -->
     {% include 'components/base/styles.html' %}
-    
-    <!-- Component Styles (Skeleton, Full Page Loader, Modals handled inside components) -->
 </head>
 <body>
 
@@ -22,97 +20,275 @@
     {% include 'components/loaders/skeleton.html' %}
     {% include 'components/notifications/engine.html' %}
 
-    <!-- Header & Real-Time Wallet Status Bar -->
-    <header>
-        <div class="brand-section">
-            <div class="brand-logo">NB</div>
-            <div class="brand-text">
-                <h1>NaijaBoost AI</h1>
-                <p>Build your Brand. Boost your Hustle.</p>
-            </div>
-        </div>
-
-        {% include 'components/cards/wallet_bar.html' %}
-    </header>
-
-    <!-- Main Content Area -->
-    <main>
-        <section class="hero-banner">
-            <div class="hero-badge">ALGORITHMIC GROWTH TERMINAL</div>
-            <h2>Speak or Type Your SMM Goals</h2>
-            <p>Our localized AI layer analyzes multilingual prompts, optimizes your order parameters, and routes via high-speed Category A wholesalers.</p>
-        </section>
-
-        <!-- Horizontal Platform Marquee -->
-        <div class="platform-marquee-wrapper">
-            <div class="platform-marquee">
-                <div class="marquee-item" data-service="TikTok Growth"><span class="marquee-icon">🎵</span> TikTok Growth</div>
-                <div class="marquee-item" data-service="IG Followers"><span class="marquee-icon">📸</span> IG Followers</div>
-                <div class="marquee-item" data-service="YouTube Views"><span class="marquee-icon">▶️</span> YouTube Views</div>
-                <div class="marquee-item" data-service="Spotify Streams"><span class="marquee-icon">🎧</span> Spotify Streams</div>
-                <div class="marquee-item" data-service="Audiomack Plays"><span class="marquee-icon">🎶</span> Audiomack Plays</div>
-                <div class="marquee-item" data-service="Apple Music"><span class="marquee-icon">🍏</span> Apple Music</div>
-                <div class="marquee-item" data-service="Shazam Discovery"><span class="marquee-icon">⚡</span> Shazam Discovery</div>
-                <div class="marquee-item" data-service="Boomplay Streams"><span class="marquee-icon">🔥</span> Boomplay Streams</div>
-                <div class="marquee-item" data-service="SoundCloud"><span class="marquee-icon">☁️</span> SoundCloud</div>
-                <div class="marquee-item" data-service="Amazon Music"><span class="marquee-icon">🛒</span> Amazon Music</div>
-                <div class="marquee-item" data-service="Deezer Streams"><span class="marquee-icon">💿</span> Deezer Streams</div>
-                <div class="marquee-item" data-service="Telegram Members"><span class="marquee-icon">💬</span> Telegram Members</div>
-                <div class="marquee-item" data-service="LinkedIn Growth"><span class="marquee-icon">💼</span> LinkedIn Growth</div>
-                
-                <!-- Duplicate for seamless scroll -->
-                <div class="marquee-item" data-service="TikTok Growth"><span class="marquee-icon">🎵</span> TikTok Growth</div>
-                <div class="marquee-item" data-service="IG Followers"><span class="marquee-icon">📸</span> IG Followers</div>
-                <div class="marquee-item" data-service="YouTube Views"><span class="marquee-icon">▶️</span> YouTube Views</div>
-                <div class="marquee-item" data-service="Spotify Streams"><span class="marquee-icon">🎧</span> Spotify Streams</div>
-                <div class="marquee-item" data-service="Audiomack Plays"><span class="marquee-icon">🎶</span> Audiomack Plays</div>
-                <div class="marquee-item" data-service="Apple Music"><span class="marquee-icon">🍏</span> Apple Music</div>
-                <div class="marquee-item" data-service="Shazam Discovery"><span class="marquee-icon">⚡</span> Shazam Discovery</div>
-                <div class="marquee-item" data-service="Boomplay Streams"><span class="marquee-icon">🔥</span> Boomplay Streams</div>
-                <div class="marquee-item" data-service="SoundCloud"><span class="marquee-icon">☁️</span> SoundCloud</div>
-                <div class="marquee-item" data-service="Amazon Music"><span class="marquee-icon">🛒</span> Amazon Music</div>
-                <div class="marquee-item" data-service="Deezer Streams"><span class="marquee-icon">💿</span> Deezer Streams</div>
-                <div class="marquee-item" data-service="Telegram Members"><span class="marquee-icon">💬</span> Telegram Members</div>
-                <div class="marquee-item" data-service="LinkedIn Growth"><span class="marquee-icon">💼</span> LinkedIn Growth</div>
-            </div>
-        </div>
-
-        <!-- Conversational Prompt Box -->
-        <section class="prompt-container">
-            <div class="language-selection-bar">
-                <span class="language-label">🌐 Select Prompt Language:</span>
-                <div class="language-pills" id="languagePills">
-                    <button type="button" class="lang-pill active" onclick="selectLanguage('English', this)">English</button>
-                    <button type="button" class="lang-pill" onclick="selectLanguage('Pidgin', this)">Pidgin</button>
-                    <button type="button" class="lang-pill" onclick="selectLanguage('Yoruba', this)">Yoruba</button>
-                    <button type="button" class="lang-pill" onclick="selectLanguage('Hausa', this)">Hausa</button>
-                    <button type="button" class="lang-pill" onclick="selectLanguage('Igbo', this)">Igbo</button>
+    <div class="app-shell">
+        <!-- Left Sidebar Navigation -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div>
+                <div class="sidebar-brand">
+                    <div class="brand-logo">NB</div>
+                    <h2>NaijaBoost AI</h2>
                 </div>
+
+                <nav class="sidebar-nav">
+                    <a href="#dashboard" class="sidebar-item active">
+                        <span class="item-icon">🏠</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#campaigns" class="sidebar-item" onclick="scrollToPrompt()">
+                        <span class="item-icon">🚀</span>
+                        <span>Campaigns</span>
+                    </a>
+                    <a href="#orders" class="sidebar-item" onclick="scrollToTransactions()">
+                        <span class="item-icon">📦</span>
+                        <span>Orders</span>
+                    </a>
+                    <a href="#wallet" class="sidebar-item" onclick="triggerFundWalletModal()">
+                        <span class="item-icon">💳</span>
+                        <span>Wallet</span>
+                    </a>
+                    <a href="#analytics" class="sidebar-item">
+                        <span class="item-icon">📊</span>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="#ai-assistant" class="sidebar-item" onclick="scrollToPrompt()">
+                        <span class="item-icon">🤖</span>
+                        <span>AI Assistant</span>
+                    </a>
+                    <a href="#favorites" class="sidebar-item">
+                        <span class="item-icon">⭐</span>
+                        <span>Favorites</span>
+                    </a>
+                    <a href="#notifications" class="sidebar-item">
+                        <span class="item-icon">🔔</span>
+                        <span>Notifications</span>
+                    </a>
+                    <a href="#settings" class="sidebar-item">
+                        <span class="item-icon">⚙</span>
+                        <span>Settings</span>
+                    </a>
+                </nav>
             </div>
 
-            <div class="textarea-wrapper">
-                <textarea id="promptInput" placeholder="e.g. 'I want 5000 music streams for my new Afrobeat track https://audiomack.com/track/xyz with safe drip-feed delivery...'"></textarea>
-                <div class="textarea-actions">
-                    <div class="voice-section">
-                        <button type="button" class="btn-mic" id="micBtn" onclick="toggleVoiceRecording()" title="Dictate Voice Prompt">
-                            🎤
-                        </button>
-                        <span class="voice-status" id="voiceStatus">Click mic to speak</span>
+            <div style="padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+                <button class="sidebar-item" style="width: 100%; border: none; background: none; cursor: pointer; color: #ff5555;" onclick="logout()">
+                    <span class="item-icon">🚪</span>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="app-main">
+            <!-- Top Navigation Bar -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <div class="greeting-box">
+                        <h3 id="userGreeting">Good Day, User</h3>
+                        <p>Work Smartly. Spend Wisely.</p>
                     </div>
-                    <button type="button" class="btn-submit" id="submitBtn" onclick="submitCampaignPrompt()">
-                        <span>Generate Campaign Plan</span>
-                        <div class="spinner" id="submitSpinner"></div>
-                    </button>
                 </div>
-            </div>
-        </section>
 
-        <!-- Results Display Section -->
-        {% include 'components/cards/ai_results.html' %}
+                <div class="topbar-search">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" placeholder="Search campaigns, orders, tools..." aria-label="Search workspace">
+                </div>
 
-        <!-- Transaction History Section -->
-        {% include 'components/cards/transaction_history.html' %}
-    </main>
+                <div class="topbar-right">
+                    {% include 'components/cards/wallet_bar.html' %}
+                    <div class="user-avatar-badge" title="Authenticated User" id="userAvatarBadge">NB</div>
+                </div>
+            </header>
+
+            <!-- Dashboard Workspace Container -->
+            <main class="dashboard-container">
+                <!-- Dashboard Hero Command Center -->
+                <section class="dashboard-hero-card">
+                    <h2>Welcome back. Build smarter. Grow faster.</h2>
+                    <div class="hero-tagline">🚀 AI-Powered Growth Command Center</div>
+                    <p style="color: var(--text-secondary); max-width: 680px; margin-bottom: 1.5rem;">
+                        Your intelligent assistant is ready to route high-performing promotional campaigns across 12 digital channels with instant automated dispatch.
+                    </p>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn-submit" style="width: auto; padding: 0.75rem 1.75rem;" onclick="scrollToPrompt()">
+                            <span>🚀 Launch AI Campaign</span>
+                        </button>
+                        <button class="btn-fund" style="padding: 0.75rem 1.5rem;" onclick="triggerFundWalletModal()">
+                            <span>💳 Fund NGN Wallet</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Quick Action Cards Grid -->
+                <section class="quick-actions-grid">
+                    <div class="quick-action-card" onclick="scrollToPrompt()">
+                        <span class="action-icon">🚀</span>
+                        <h4>Launch Campaign</h4>
+                        <p>Generate & route campaign instantly</p>
+                    </div>
+                    <div class="quick-action-card" onclick="triggerFundWalletModal()">
+                        <span class="action-icon">💳</span>
+                        <h4>Fund Wallet</h4>
+                        <p>Deposit NGN via Paystack</p>
+                    </div>
+                    <div class="quick-action-card" onclick="scrollToPrompt()">
+                        <span class="action-icon">🔄</span>
+                        <h4>Continue Campaign</h4>
+                        <p>Pick up from recent draft</p>
+                    </div>
+                    <div class="quick-action-card" onclick="scrollToPrompt()">
+                        <span class="action-icon">🤖</span>
+                        <h4>Talk to AI</h4>
+                        <p>Voice dictation & strategy</p>
+                    </div>
+                    <div class="quick-action-card" onclick="scrollToTransactions()">
+                        <span class="action-icon">📦</span>
+                        <h4>Track Orders</h4>
+                        <p>Monitor real-time dispatch</p>
+                    </div>
+                    <div class="quick-action-card">
+                        <span class="action-icon">📊</span>
+                        <h4>View Analytics</h4>
+                        <p>Performance metrics & SLA</p>
+                    </div>
+                </section>
+
+                <!-- 2-Column Dashboard Core Layout -->
+                <div class="dashboard-grid-2col">
+                    <!-- Left Column: Conversational AI Prompt & Active Workspace -->
+                    <div style="display: flex; flex-direction: column; gap: 2rem;">
+
+                        <!-- Conversational Prompt Box (Core AI Engine) -->
+                        <section class="prompt-container" id="promptSection">
+                            <div class="language-selection-bar">
+                                <span class="language-label">🌐 Select Prompt Language:</span>
+                                <div class="language-pills" id="languagePills">
+                                    <button type="button" class="lang-pill active" onclick="selectLanguage('English', this)">English</button>
+                                    <button type="button" class="lang-pill" onclick="selectLanguage('Pidgin', this)">Pidgin</button>
+                                    <button type="button" class="lang-pill" onclick="selectLanguage('Yoruba', this)">Yoruba</button>
+                                    <button type="button" class="lang-pill" onclick="selectLanguage('Hausa', this)">Hausa</button>
+                                    <button type="button" class="lang-pill" onclick="selectLanguage('Igbo', this)">Igbo</button>
+                                </div>
+                            </div>
+
+                            <div class="textarea-wrapper">
+                                <textarea id="promptInput" placeholder="e.g. 'I want 5000 music streams for my new Afrobeat track https://audiomack.com/track/xyz with safe drip-feed delivery...'"></textarea>
+                                <div class="textarea-actions">
+                                    <div class="voice-section">
+                                        <button type="button" class="btn-mic" id="micBtn" onclick="toggleVoiceRecording()" title="Dictate Voice Prompt">
+                                            🎤
+                                        </button>
+                                        <span class="voice-status" id="voiceStatus">Click mic to speak</span>
+                                    </div>
+                                    <button type="button" class="btn-submit" id="submitBtn" onclick="submitCampaignPrompt()">
+                                        <span>Generate Campaign Plan</span>
+                                        <div class="spinner" id="submitSpinner"></div>
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Results Display Section -->
+                        {% include 'components/cards/ai_results.html' %}
+
+                        <!-- Active Campaigns & Orders Overview Table -->
+                        <section class="dashboard-card-section" id="activeCampaignsSection">
+                            <div class="section-title-bar">
+                                <h3>🚀 Active Campaigns & Orders</h3>
+                                <button class="btn-fund" style="font-size: 0.8rem;" onclick="scrollToPrompt()">+ New Campaign</button>
+                            </div>
+
+                            <div class="empty-state-box" id="activeCampaignsEmptyState">
+                                <span class="empty-icon">🎯</span>
+                                <h4>No active campaigns running right now</h4>
+                                <p>Type or speak your campaign goal above to launch your first AI-routed campaign in seconds.</p>
+                                <button class="btn-submit" style="width: auto; margin: 0 auto; padding: 0.6rem 1.25rem;" onclick="scrollToPrompt()">Start First Campaign</button>
+                            </div>
+                        </section>
+
+                        <!-- Transaction History Section -->
+                        {% include 'components/cards/transaction_history.html' %}
+                    </div>
+
+                    <!-- Right Column: AI Insights, Wallet Summary, & Performance Metrics -->
+                    <div style="display: flex; flex-direction: column; gap: 2rem;">
+                        <!-- Wallet Summary Card -->
+                        <section class="dashboard-card-section">
+                            <div class="section-title-bar">
+                                <h3>💳 Wallet Summary</h3>
+                                <button class="btn-fund" onclick="triggerFundWalletModal()">Deposit</button>
+                            </div>
+                            <div class="wallet-overview-grid" style="grid-template-columns: 1fr;">
+                                <div class="wallet-metric-box">
+                                    <label>NGN Available Balance</label>
+                                    <div class="amount" id="walletSummaryNgn">₦0.00</div>
+                                </div>
+                                <div class="wallet-metric-box">
+                                    <label>USD Equivalent Balance</label>
+                                    <div class="amount" style="color: var(--accent-orange);" id="walletSummaryUsd">$0.00</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- AI Insights Callout Box -->
+                        <section class="dashboard-card-section" style="background: linear-gradient(135deg, rgba(251, 145, 41, 0.08), rgba(15, 18, 26, 0.8)); border-color: rgba(251, 145, 41, 0.25);">
+                            <div class="section-title-bar">
+                                <h3 style="color: var(--accent-orange);">💡 AI Intelligence Recommendations</h3>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div style="padding: 0.85rem; background: rgba(255, 255, 255, 0.03); border-radius: 12px; font-size: 0.88rem; line-height: 1.4;">
+                                    <strong>📈 Platform Trend:</strong> Spotify & TikTok campaigns currently show 18% higher conversion efficiency for Afrobeats tracks.
+                                </div>
+                                <div style="padding: 0.85rem; background: rgba(255, 255, 255, 0.03); border-radius: 12px; font-size: 0.88rem; line-height: 1.4;">
+                                    <strong>⚡ Speed Insight:</strong> Category A Wholesalers dispatching with &lt; 250ms SLA across active Nigerian campaigns.
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- System Performance Metrics -->
+                        <section class="dashboard-card-section">
+                            <div class="section-title-bar">
+                                <h3>⚡ Performance Metrics</h3>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.88rem;">
+                                <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle);">
+                                    <span style="color: var(--text-secondary);">Automated SLA</span>
+                                    <strong style="color: #00FF88;">99.98%</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle);">
+                                    <span style="color: var(--text-secondary);">Avg Response Time</span>
+                                    <strong>&lt; 250ms</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--text-secondary);">Encrypted Security</span>
+                                    <strong style="color: var(--accent-orange);">256-Bit SSL</strong>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav">
+        <a href="#dashboard" class="mobile-nav-item active">
+            <span class="nav-icon">🏠</span>
+            <span>Dashboard</span>
+        </a>
+        <a href="#campaigns" class="mobile-nav-item" onclick="scrollToPrompt()">
+            <span class="nav-icon">🚀</span>
+            <span>Campaigns</span>
+        </a>
+        <a href="#wallet" class="mobile-nav-item" onclick="triggerFundWalletModal()">
+            <span class="nav-icon">💳</span>
+            <span>Wallet</span>
+        </a>
+        <a href="#orders" class="mobile-nav-item" onclick="scrollToTransactions()">
+            <span class="nav-icon">📦</span>
+            <span>Orders</span>
+        </a>
+    </nav>
 
     <!-- Modals -->
     {% include 'components/modals/fund_wallet.html' %}
@@ -122,5 +298,44 @@
 
     <!-- Base Scripts -->
     {% include 'components/base/scripts.html' %}
+
+    <script>
+        function scrollToPrompt() {
+            const promptSection = document.getElementById('promptSection') || document.getElementById('promptInput');
+            if (promptSection) {
+                promptSection.scrollIntoView({ behavior: 'smooth' });
+                const promptInput = document.getElementById('promptInput');
+                if (promptInput) promptInput.focus();
+            }
+        }
+
+        function scrollToTransactions() {
+            const txSection = document.getElementById('transactionHistorySection') || document.querySelector('.history-card');
+            if (txSection) {
+                txSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function triggerFundWalletModal() {
+            if (typeof openModal === 'function') {
+                openModal('fundModal');
+            } else {
+                const modal = document.getElementById('fundModal');
+                if (modal) modal.style.display = 'flex';
+            }
+        }
+
+        // Dynamic Time Greeting
+        document.addEventListener('DOMContentLoaded', () => {
+            const greetingEl = document.getElementById('userGreeting');
+            if (greetingEl) {
+                const hour = new Date().getHours();
+                let timeGreeting = 'Good Morning';
+                if (hour >= 12 && hour < 17) timeGreeting = 'Good Afternoon';
+                else if (hour >= 17) timeGreeting = 'Good Evening';
+                greetingEl.innerText = `${timeGreeting}, Growth Hustler`;
+            }
+        });
+    </script>
 </body>
 </html>

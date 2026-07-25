@@ -41,3 +41,14 @@ def test_fastapi_status_endpoint(test_client: TestClient) -> None:
     response = test_client.get("/api/v1/status")
     assert response.status_code == 200
     assert response.json()["Status"] == "NaijaBoost AI Backend is Online"
+
+def test_authenticated_dashboard_template() -> None:
+    """Verify templates/index.html contains Phase 7.1 Authenticated Dashboard tokens."""
+    index_file = Path("templates/index.html")
+    assert index_file.exists(), "templates/index.html does not exist"
+    content = index_file.read_text(encoding="utf-8")
+    assert "appSidebar" in content, "Sidebar navigation missing"
+    assert "userGreeting" in content, "Dynamic user greeting missing"
+    assert "quick-actions-grid" in content, "Quick actions grid missing"
+    assert "activeCampaignsSection" in content, "Active campaigns section missing"
+
