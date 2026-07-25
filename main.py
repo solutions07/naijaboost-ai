@@ -436,6 +436,10 @@ def render_dashboard(request: Request) -> Any:
     """Render the single-page conversational UI template."""
     token = request.cookies.get("session_token")
     if not token:
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            token = auth_header.split(" ", 1)[1]
+    if not token:
         return RedirectResponse(url="/", status_code=302)
     try:
         from auth_engine import JWT_SECRET, ALGORITHM
