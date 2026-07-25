@@ -25,6 +25,10 @@ steps:
       - '--allow-unauthenticated'
       - '--port'
       - '8080'
+      - '--remove-env-vars'
+      - 'PAYSTACK_PUBLIC_KEY,PAYSTACK_SECRET_KEY'
+      - '--update-secrets'
+      - 'DATABASE_URL=naijaboost-prod-db-url:latest,PAYSTACK_SECRET_KEY=naijaboost-paystack-secret:latest,PAYSTACK_PUBLIC_KEY=naijaboost-paystack-public:latest,OPENAI_API_KEY=naijaboost-openai-api-key:latest,JWT_SECRET=naijaboost-jwt-secret:latest,MTP_API_KEY=naijaboost-mtp-api-key:latest,ADMIN_SECRET=naijaboost-admin-secret:latest'
 
 images:
   - 'gcr.io/$PROJECT_ID/naijaboost-ai'

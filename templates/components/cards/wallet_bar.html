@@ -1,7 +1,8 @@
 <div class="wallet-status-bar">
-    <div class="user-selector">
+    <div class="user-selector" style="display: flex; align-items: center; gap: 0.5rem;">
         <span>User:</span>
-        <div class="session-pill" id="sessionPill">CEO Solutions 007</div>
+        <div class="session-pill" id="sessionPill">...</div>
+        <button onclick="logout()" style="background: rgba(239,68,68,0.15); color: #EF4444; border: 1px solid rgba(239,68,68,0.3); padding: 0.2rem 0.5rem; border-radius: 6px; cursor: pointer; font-size: 0.75rem; font-weight: 600;">Logout</button>
     </div>
     <div class="wallet-balances">
         <div class="balance-item">
@@ -50,9 +51,15 @@
 
     // Override the refreshWalletBalance logic from index.html to include animations
     async function refreshWalletBalanceAnimated() {
-        const userId = 'ceo_solutions007'; // getActiveUser()
+        const userId = typeof getActiveUser === 'function' ? getActiveUser() : null;
+        if (!userId) return;
+        
+        document.getElementById('sessionPill').innerText = userId;
+        
         try {
-            const response = await fetch(`/api/v1/wallet/balance/${encodeURIComponent(userId)}`);
+            const response = await fetch(`/api/v1/wallet/balance/${encodeURIComponent(userId)}`, {
+                headers: typeof getAuthHeaders === 'function' ? getAuthHeaders() : {}
+            });
             if (response.ok) {
                 const res = await response.json();
                 const data = res.data || {};

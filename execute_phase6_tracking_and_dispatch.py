@@ -6,7 +6,7 @@ execute_phase6_tracking_and_dispatch.py - Continuous Tracking Engine Loop & Phas
 from __future__ import annotations
 
 import json
-import sqlite3
+import psycopg2
 import requests
 from wallet_engine import WalletEngine
 from services.provider_orchestrator import ProviderOrchestrator
@@ -90,16 +90,20 @@ def run_phase6() -> None:
 
     # Step 4: Output complete wallet transaction ledger for verification
     print(">>> STEP 4: Live Ledger Verification (Latest Transactions for 'ceo_solutions007')...")
-    with sqlite3.connect(wallet_engine.db_path) as conn:
-        cur = conn.cursor()
-        rows = cur.execute(
-            "SELECT transaction_id, amount_ngn, amount_usd, type, status, created_at FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 5",
-            (USER_ID,)
-        ).fetchall()
-        print(f"{'Transaction ID':<32} | {'Amount (NGN)':<16} | {'Amount (USD)':<14} | {'Type':<12} | {'Status':<10} | {'Timestamp'}")
-        print("-" * 104)
-        for r in rows:
-            print(f"{r[0]:<32} | {r[1]:<16.2f} | {r[2]:<14.4f} | {r[3]:<12} | {r[4]:<10} | {r[5]}")
+    conn = psycopg2.connect(wallet_engine.db_url)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT transaction_id, amount_ngn, amount_usd, type, status, created_at FROM wallet_transactions WHERE user_id = %s ORDER BY id DESC LIMIT 5",
+                (USER_ID,)
+            )
+            rows = cur.fetchall()
+            print(f"{'Transaction ID':<32} | {'Amount (NGN)':<16} | {'Amount (USD)':<14} | {'Type':<12} | {'Status':<10} | {'Timestamp'}")
+            print("-" * 104)
+            for r in rows:
+                print(f"{r[0]:<32} | {r[1]:<16.2f} | {r[2]:<14.4f} | {r[3]:<12} | {r[4]:<10} | {r[5]}")
+    finally:
+        conn.close()
 
     print("\n" + "=" * 104)
     print("                 PHASE 6 APPLE MUSIC CAMPAIGN EXECUTION COMPLETE")

@@ -29,6 +29,10 @@ Thumbs.db
 *.swp
 *.swo
 
+# Local databases & binaries
+*.db
+cloud-sql-proxy
+
 # Ruff / mypy caches
 .ruff_cache/
 .mypy_cache/

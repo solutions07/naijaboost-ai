@@ -7,7 +7,7 @@ Seeded with user 'ceo_solutions007' and link https://music.apple.com/ng/album/si
 from __future__ import annotations
 
 import json
-import sqlite3
+import psycopg2
 import requests
 from wallet_engine import WalletEngine
 
@@ -90,16 +90,20 @@ def run_campaign_launch() -> None:
 
     # Step 4: Verify transaction log status in database
     print(">>> STEP 4: Transaction Log Audit for User 'ceo_solutions007'...")
-    with sqlite3.connect(wallet_engine.db_path) as conn:
-        cur = conn.cursor()
-        rows = cur.execute(
-            "SELECT transaction_id, amount_ngn, amount_usd, type, status, created_at FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 5",
-            (USER_ID,)
-        ).fetchall()
-        print(f"{'Transaction ID':<28} | {'Amount (NGN)':<16} | {'Amount (USD)':<14} | {'Type':<12} | {'Status':<10} | {'Timestamp'}")
-        print("-" * 104)
-        for r in rows:
-            print(f"{r[0]:<28} | {r[1]:<16.2f} | {r[2]:<14.4f} | {r[3]:<12} | {r[4]:<10} | {r[5]}")
+    conn = psycopg2.connect(wallet_engine.db_url)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT transaction_id, amount_ngn, amount_usd, type, status, created_at FROM wallet_transactions WHERE user_id = %s ORDER BY id DESC LIMIT 5",
+                (USER_ID,)
+            )
+            rows = cur.fetchall()
+            print(f"{'Transaction ID':<28} | {'Amount (NGN)':<16} | {'Amount (USD)':<14} | {'Type':<12} | {'Status':<10} | {'Timestamp'}")
+            print("-" * 104)
+            for r in rows:
+                print(f"{r[0]:<28} | {r[1]:<16.2f} | {r[2]:<14.4f} | {r[3]:<12} | {r[4]:<10} | {r[5]}")
+    finally:
+        conn.close()
     
     print("\n" + "=" * 104)
     print("                   LIVE CAMPAIGN LAUNCH EXECUTION COMPLETE")

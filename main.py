@@ -3,117 +3,236 @@ from __future__ import annotations
 
 import logging
 import os
-import sqlite3
+import psycopg2
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, HTTPException, Request, Depends, status
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+import uuid
 
 load_dotenv()
 
 from ai_brain_orchestrator import DualBrainOrchestrator, ParsedServicePlan
 from services.payment_gateway import PaystackGateway
 from wallet_engine import WalletEngine
+from auth_engine import check_admin_auth, get_password_hash, verify_password, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES, get_current_user, require_role
+from models import User, Wallet, Base
+from routing_engine import routing_engine
 
+import google.cloud.logging
+
+def setup_cloud_logging():
+    if os.environ.get("ENVIRONMENT", "production") == "production":
+        try:
+            client = google.cloud.logging.Client()
+            client.setup_logging()
+        except Exception:
+            logging.basicConfig(level=logging.INFO)
+    else:
+        logging.basicConfig(level=logging.INFO)
+
+setup_cloud_logging()
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="NaijaBoost AI Backend", version="2.0")
+
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="*")
+
+def get_real_ip(request: Request) -> str:
+    forwarded_for = request.headers.get("X-Forwarded-For")
+    if forwarded_for:
+        return forwarded_for.split(",")[0].strip()
+    return request.client.host if request.client else "127.0.0.1"
+
+limiter = Limiter(key_func=get_real_ip)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+@app.get("/api/v1/test_rate_limit")
+@limiter.limit("1/minute")
+def test_rate_limit(request: Request):
+    return {"status": "ok"}
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "geolocation=(), microphone=()"
+    return response
+
 orchestrator = DualBrainOrchestrator()
 wallet_engine = WalletEngine()
 paystack_gateway = PaystackGateway()
 templates = Jinja2Templates(directory="templates")
 
+def get_db_url() -> str:
+    """Resolve the PostgreSQL DATABASE_URL."""
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        if os.environ.get("ENVIRONMENT", "production") == "production":
+            raise ValueError("FATAL: DATABASE_URL environment variable is missing in production.")
+        return "postgresql://localhost:5432/naijaboost"
+    return url
 
+engine = create_engine(get_db_url(), pool_pre_ping=True)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+class UserRegister(BaseModel):
+    email: str = Field(..., max_length=150, pattern=r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$")
+    password: str = Field(..., min_length=8, max_length=128)
+
+class UserLogin(BaseModel):
+    email: str = Field(..., max_length=150)
+    password: str = Field(..., max_length=128)
+
+@app.post("/api/v1/auth/register")
+@limiter.limit("5/minute")
+def register_user(request: Request, req: UserRegister, db = Depends(get_db)):
+    # Check if user exists
+    existing = db.query(User).filter(User.email == req.email).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+        
+    user_id = f"NB-{uuid.uuid4().hex[:8].upper()}"
+    wallet_id = f"WLT-{uuid.uuid4().hex[:8].upper()}"
+    
+    new_user = User(
+        id=user_id,
+        email=req.email,
+        password_hash=get_password_hash(req.password),
+        role="customer"
+    )
+    db.add(new_user)
+    
+    # Auto-create wallet
+    new_wallet = Wallet(wallet_id=wallet_id, user_id=user_id)
+    db.add(new_wallet)
+    
+    db.commit()
+    return {"status": "success", "message": "User registered successfully", "data": {"user_id": user_id}}
+
+@app.post("/api/v1/auth/login")
+@limiter.limit("5/minute")
+def login_user(request: Request, req: UserLogin, db = Depends(get_db)):
+    user = db.query(User).filter(User.email == req.email).first()
+    if not user or not verify_password(req.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
+        
+    access_token = create_access_token(
+        data={"sub": user.id, "role": user.role}
+    )
+    return {"access_token": access_token, "token_type": "bearer", "user_id": user.id, "role": user.role}
+
+from google.cloud import storage
+
+# Initialize GCS client only in production to prevent local creds crashes
+gcs_client = None
+try:
+    if os.environ.get("ENVIRONMENT", "production") == "production":
+        gcs_client = storage.Client()
+except Exception as e:
+    logger.warning(f"Could not initialize GCS Client: {e}")
+
+@limiter.limit("100/minute")
+@app.get("/api/v1/auth/me")
+def get_me(request: Request, current_user: dict = Depends(get_current_user)):
+    return current_user
 class CampaignPromptRequest(BaseModel):
-    user_id: str
-    prompt: str
+    user_id: str = Field(..., max_length=100)
+    prompt: str = Field(..., max_length=5000)
+
     language: str = "English"
 
 
 class WalletCreditRequest(BaseModel):
-    user_id: str
-    amount_ngn: float = Field(..., gt=0, description="Amount in NGN to credit to user wallet")
-    gateway_ref: str
+    user_id: str = Field(..., max_length=100)
+    amount_ngn: float = Field(..., gt=0, lt=10000000, description="Amount in NGN to credit to user wallet")
+    gateway_ref: str = Field(..., max_length=200)
     gateway: str = "paystack"
 
 
 class PaymentInitializeRequest(BaseModel):
-    user_id: str
-    amount_ngn: float = Field(..., gt=0, description="Amount in NGN to initialize for live Paystack deposit")
-    email: Optional[str] = None
-    callback_url: Optional[str] = None
-
-
-def get_db_path() -> Path:
-    """Resolve the location of mtp_campaigns.db."""
-    local_db = Path("mtp_campaigns.db")
-    if local_db.exists():
-        return local_db
-    desktop_db = Path("/Users/mac/Desktop/MTP_Matrix_Engine_v1.txt/mtp_campaigns.db")
-    if desktop_db.exists():
-        return desktop_db
-    return local_db
+    user_id: str = Field(..., max_length=100)
+    amount_ngn: float = Field(..., gt=0, lt=10000000, description="Amount in NGN to initialize for live Paystack deposit")
+    email: Optional[str] = Field(None, max_length=150)
+    callback_url: Optional[str] = Field(None, max_length=500)
 
 
 def lookup_active_providers() -> List[Dict[str, Any]]:
-    """Query provider_routes table from mtp_campaigns.db for active providers."""
-    db_path = get_db_path()
-    if not db_path.exists():
-        logger.warning(f"Database not found at {db_path}")
-        return []
-
+    """Query provider_routes table from postgres for active providers."""
+    db_url = get_db_url()
     try:
-        with sqlite3.connect(db_path) as conn:
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT provider_id, tier, api_endpoint, supports_drip_feed, priority_weight "
-                "FROM provider_routes WHERE is_active = 1 ORDER BY priority_weight DESC"
-            )
-            rows = cursor.fetchall()
-            return [
-                {
-                    "provider_id": row[0],
-                    "tier": row[1],
-                    "api_endpoint": row[2],
-                    "supports_drip_feed": bool(row[3]),
-                    "priority_weight": row[4],
-                }
-                for row in rows
-            ]
+        conn = psycopg2.connect(db_url)
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "SELECT provider_id, tier, api_endpoint, supports_drip_feed, priority_weight "
+                    "FROM provider_routes WHERE is_active = 1 ORDER BY priority_weight DESC"
+                )
+                rows = cursor.fetchall()
+                return [
+                    {
+                        "provider_id": row[0],
+                        "tier": row[1],
+                        "api_endpoint": row[2],
+                        "supports_drip_feed": bool(row[3]),
+                        "priority_weight": row[4],
+                    }
+                    for row in rows
+                ]
+        finally:
+            conn.close()
     except Exception as exc:
-        logger.exception(f"Failed to query provider_routes from {db_path}: {exc}")
+        logger.exception(f"Failed to query provider_routes from {db_url}: {exc}")
         return []
 
 
 def lookup_provider_route(provider_id: str) -> Optional[Dict[str, Any]]:
-    """Look up a specific active provider route in mtp_campaigns.db."""
-    db_path = get_db_path()
-    if not db_path.exists():
-        return None
-
+    """Look up a specific active provider route in postgres."""
+    db_url = get_db_url()
     try:
-        with sqlite3.connect(db_path) as conn:
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT provider_id, tier, api_endpoint, supports_drip_feed, priority_weight "
-                "FROM provider_routes WHERE LOWER(provider_id) = ? AND is_active = 1",
-                (provider_id.lower(),),
-            )
-            row = cursor.fetchone()
-            if row:
-                return {
-                    "provider_id": row[0],
-                    "tier": row[1],
-                    "api_endpoint": row[2],
-                    "supports_drip_feed": bool(row[3]),
-                    "priority_weight": row[4],
-                }
+        conn = psycopg2.connect(db_url)
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "SELECT provider_id, tier, api_endpoint, supports_drip_feed, priority_weight "
+                    "FROM provider_routes WHERE LOWER(provider_id) = %s AND is_active = 1",
+                    (provider_id.lower(),),
+                )
+                row = cursor.fetchone()
+                if row:
+                    return {
+                        "provider_id": row[0],
+                        "tier": row[1],
+                        "api_endpoint": row[2],
+                        "supports_drip_feed": bool(row[3]),
+                        "priority_weight": row[4],
+                    }
+        finally:
+            conn.close()
     except Exception as exc:
-        logger.exception(f"Failed to query provider route '{provider_id}' from {db_path}: {exc}")
+        logger.exception(f"Failed to query provider route '{provider_id}' from {db_url}: {exc}")
     return None
 
 
@@ -130,9 +249,32 @@ def calculate_campaign_cost_usd(service_type: str, quantity: int) -> float:
     return max(0.01, cost_usd)
 
 
+@limiter.limit("100/minute")
 @app.get("/")
-def read_root(request: Request) -> Any:
+def render_landing(request: Request) -> Any:
+    """Render the public landing page."""
+    return templates.TemplateResponse(
+        request=request,
+        name="landing.html",
+        context={}
+    )
+
+@limiter.limit("100/minute")
+@app.get("/dashboard")
+def render_dashboard(request: Request) -> Any:
     """Render the single-page conversational UI template."""
+    token = request.cookies.get("session_token")
+    if not token:
+        return RedirectResponse(url="/", status_code=302)
+    try:
+        from auth_engine import JWT_SECRET, ALGORITHM
+        from jose import jwt
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[ALGORITHM])
+        if not payload.get("sub"):
+            return RedirectResponse(url="/", status_code=302)
+    except Exception:
+        return RedirectResponse(url="/", status_code=302)
+
     return templates.TemplateResponse(
         request=request,
         name="index.html",
@@ -140,8 +282,9 @@ def read_root(request: Request) -> Any:
     )
 
 
+@limiter.limit("100/minute")
 @app.get("/api/v1/config/paystack")
-def get_paystack_config() -> Dict[str, str]:
+def get_paystack_config(request: Request)-> Dict[str, str]:
     """Return public configuration for Paystack inline checkout."""
     return {
         "status": "success",
@@ -149,13 +292,15 @@ def get_paystack_config() -> Dict[str, str]:
     }
 
 
+@limiter.limit("100/minute")
 @app.get("/api/v1/status")
-def get_api_status() -> Dict[str, str]:
+def get_api_status(request: Request)-> Dict[str, str]:
     return {"Status": "NaijaBoost AI Backend is Online"}
 
 
+@limiter.limit("100/minute")
 @app.get("/api/v1/wallet/balance/{user_id}")
-def get_user_wallet_balance(user_id: str) -> Dict[str, Any]:
+def get_user_wallet_balance(request: Request, user_id: str, current_user: dict = Depends(get_current_user))-> Dict[str, Any]:
     """Retrieve current NGN and USD wallet balance for a user."""
     if not user_id or not user_id.strip():
         raise HTTPException(status_code=400, detail="user_id must not be empty.")
@@ -167,20 +312,21 @@ def get_user_wallet_balance(user_id: str) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail="Internal error retrieving wallet balance.")
 
 
+@limiter.limit("10/minute")
 @app.post("/api/v1/wallet/credit")
-def credit_user_wallet(request: WalletCreditRequest) -> Dict[str, Any]:
+def credit_user_wallet(request: Request, payload: WalletCreditRequest, current_user: dict = Depends(get_current_user))-> Dict[str, Any]:
     """Verify deposit webhook / credit user wallet with NGN and calculate USD equivalent."""
-    if request.gateway_ref.startswith("PAY_LOCAL_"):
+    if payload.gateway_ref.startswith("PAY_LOCAL_"):
         raise HTTPException(
             status_code=403,
             detail="Sandbox simulation mode ('PAY_LOCAL_' references) is deactivated. Please initiate live production checkout via Paystack initialize endpoint.",
         )
     try:
         result = wallet_engine.credit_wallet(
-            user_id=request.user_id,
-            amount_ngn=request.amount_ngn,
-            gateway_ref=request.gateway_ref,
-            gateway=request.gateway,
+            user_id=payload.user_id,
+            amount_ngn=payload.amount_ngn,
+            gateway_ref=payload.gateway_ref,
+            gateway=payload.gateway,
         )
         return {"status": "success", "message": "Wallet credited successfully.", "data": result}
     except ValueError as exc:
@@ -190,19 +336,20 @@ def credit_user_wallet(request: WalletCreditRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail="Internal server error during wallet credit.")
 
 
+@limiter.limit("10/minute")
 @app.post("/api/v1/payment/initialize")
 @app.post("/api/v1/wallet/initialize")
-def initialize_payment(request: PaymentInitializeRequest) -> Dict[str, Any]:
+def initialize_payment(request: Request, payload: PaymentInitializeRequest, current_user: dict = Depends(get_current_user))-> Dict[str, Any]:
     """
     Initiate an official API request to Paystack's transaction/initialize endpoint,
     generate a real payment URL, and return checkout parameters for redirection.
     """
     try:
         res = paystack_gateway.initialize_transaction(
-            user_id=request.user_id,
-            amount_ngn=request.amount_ngn,
-            email=request.email,
-            callback_url=request.callback_url,
+            user_id=payload.user_id,
+            amount_ngn=payload.amount_ngn,
+            email=payload.email,
+            callback_url=payload.callback_url,
         )
         if res.get("status") == "error":
             raw_err = res.get("raw_response", {})
@@ -218,8 +365,10 @@ def initialize_payment(request: PaymentInitializeRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail="Internal server error during Paystack initialization.")
 
 
+@limiter.limit("50/minute")
 @app.post("/api/v1/payment/webhook/paystack")
 @app.post("/api/v1/wallet/webhook/paystack")
+@limiter.limit("50/minute")
 @app.post("/api/v1/payments/webhook")
 async def paystack_webhook_handler(request: Request) -> Dict[str, Any]:
     """
@@ -275,9 +424,57 @@ async def paystack_webhook_handler(request: Request) -> Dict[str, Any]:
     return {"status": "ignored", "message": f"Unhandled Paystack event '{event}'"}
 
 
+@limiter.limit("20/minute")
+@app.post("/api/v1/payment/verify/{reference}")
+def verify_paystack_transaction(request: Request, reference: str, current_user: dict = Depends(get_current_user))-> Dict[str, Any]:
+    """
+    Fallback verification endpoint for when the user is redirected back from Paystack
+    before the webhook arrives. Verifies transaction via Paystack API and credits wallet if successful.
+    """
+    if not reference or not reference.strip():
+        raise HTTPException(status_code=400, detail="Transaction reference is required.")
+        
+    logger.info(f"Frontend fallback verification triggered for reference: {reference}")
+    verify_res = paystack_gateway.verify_transaction(reference)
+    
+    if verify_res.get("status") != "success":
+        logger.error(f"Paystack verification failed for ref '{reference}': {verify_res.get('message')}")
+        raise HTTPException(status_code=400, detail=verify_res.get("message", "Transaction verification failed."))
+        
+    data = verify_res.get("data", {})
+    if data.get("status") != "success":
+        raise HTTPException(status_code=400, detail=f"Transaction is not successful. Status: {data.get('status')}")
+        
+    amount_ngn = float(data.get("amount", 0)) / 100.0
+    metadata = data.get("metadata", {})
+    user_id = metadata.get("user_id")
+    
+    if not user_id:
+        for field in metadata.get("custom_fields", []):
+            if field.get("variable_name") == "user_id":
+                user_id = field.get("value")
+                break
+                
+    if not user_id:
+        logger.error(f"Paystack verify missing user_id in metadata for ref '{reference}'")
+        raise HTTPException(status_code=400, detail="Missing user_id in transaction metadata.")
+        
+    # Attempt to credit the wallet. WalletEngine handles idempotency using the transaction reference.
+    try:
+        credit_res = wallet_engine.credit_wallet(
+            user_id=user_id,
+            amount_ngn=amount_ngn,
+            gateway_ref=reference,
+            gateway="paystack",
+        )
+        return {"status": "success", "message": "Transaction verified and wallet updated.", "data": credit_res}
+    except Exception as exc:
+        logger.exception(f"Error crediting wallet during fallback verification for ref '{reference}'")
+        raise HTTPException(status_code=500, detail="Internal error updating database balance.")
 
+@limiter.limit("20/minute")
 @app.get("/api/v1/provider/balance/{provider_id}")
-def get_provider_balance(provider_id: str = "mtp") -> Dict[str, Any]:
+def get_provider_balance(request: Request, provider_id: str = "mtp", current_user: dict = Depends(get_current_user))-> Dict[str, Any]:
     """Retrieve current wholesale account balance from our primary or mapped SMM provider."""
     try:
         result = wallet_engine.check_provider_balance(provider_id)
@@ -291,21 +488,22 @@ def get_provider_balance(provider_id: str = "mtp") -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail="Internal server error checking provider balance.")
 
 
+@limiter.limit("20/minute")
 @app.post("/api/v1/campaign/prompt")
-def create_campaign_from_prompt(request: CampaignPromptRequest) -> Any:
+def create_campaign_from_prompt(request: Request, payload: CampaignPromptRequest, current_user: dict = Depends(get_current_user))-> Any:
     """
     Route incoming prompt through DualBrainOrchestrator, look up active provider
     in provider_routes, verify user wallet balance against calculated campaign cost,
     and return structured confirmation (or 402 Payment Required if funds are low).
     """
-    if not request.prompt or not request.prompt.strip():
+    if not payload.prompt or not payload.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt must not be empty.")
 
     active_providers = lookup_active_providers()
     try:
         plan: ParsedServicePlan = orchestrator.process_prompt(
-            prompt=request.prompt,
-            language=request.language,
+            prompt=payload.prompt,
+            language=payload.language,
             available_providers=active_providers,
         )
     except ValueError as exc:
@@ -314,25 +512,30 @@ def create_campaign_from_prompt(request: CampaignPromptRequest) -> Any:
         logger.exception("Error processing prompt through DualBrainOrchestrator")
         raise HTTPException(status_code=500, detail="Internal server error while processing campaign prompt.")
 
-    # Look up active provider route
-    provider_details = lookup_provider_route(plan.recommended_provider)
+    # 1. Expert Routing: Find the best-in-class provider for the requested service
+    best_provider_id = routing_engine.get_best_provider_for_service(plan.service_type)
+    plan.recommended_provider = best_provider_id
+    
+    # 2. Local Pricing: Calculate wholesale cost using the local catalog
+    cost_data = routing_engine.calculate_cost_and_get_service_id(best_provider_id, plan.service_type, plan.quantity)
+    cost_usd = cost_data.get("cost_usd", 0.01)
+    plan.service_id = cost_data.get("service_id", "0") # Add this dynamically
+    
+    provider_details = lookup_provider_route(best_provider_id)
     if not provider_details and active_providers:
         provider_details = active_providers[0]
-        plan.recommended_provider = provider_details["provider_id"]
 
-    # Calculate wholesale campaign cost and verify wallet balance
-    cost_usd = calculate_campaign_cost_usd(plan.service_type, plan.quantity)
     exchange_rate = wallet_engine.get_exchange_rate()
     required_ngn = round(cost_usd * exchange_rate, 2)
 
-    wallet = wallet_engine.get_wallet_balance(request.user_id)
+    wallet = wallet_engine.get_wallet_balance(payload.user_id)
     current_balance_ngn = wallet.get("balance_ngn", 0.0)
 
     # If wallet balance is less than required cost (with 1e-4 tolerance for float precision)
     if current_balance_ngn < (required_ngn - 1e-4):
         deficit_ngn = round(required_ngn - current_balance_ngn, 2)
         logger.warning(
-            f"User '{request.user_id}' has insufficient balance. Required: NGN {required_ngn:,.2f} (${cost_usd:,.2f} USD). "
+            f"User '{payload.user_id}' has insufficient balance. Required: NGN {required_ngn:,.2f} (${cost_usd:,.2f} USD). "
             f"Current: NGN {current_balance_ngn:,.2f}. Deficit: NGN {deficit_ngn:,.2f}."
         )
         return JSONResponse(
@@ -341,12 +544,12 @@ def create_campaign_from_prompt(request: CampaignPromptRequest) -> Any:
                 "status": "error",
                 "error_code": "PAYMENT_REQUIRED",
                 "message": (
-                    f"Insufficient funds in wallet for user '{request.user_id}'. "
+                    f"Insufficient funds in wallet for user '{payload.user_id}'. "
                     f"Required: NGN {required_ngn:,.2f} (${cost_usd:,.2f} USD). "
                     f"Current Balance: NGN {current_balance_ngn:,.2f}."
                 ),
                 "data": {
-                    "user_id": request.user_id,
+                    "user_id": payload.user_id,
                     "required_usd": cost_usd,
                     "required_ngn": required_ngn,
                     "current_balance_ngn": current_balance_ngn,
@@ -362,8 +565,8 @@ def create_campaign_from_prompt(request: CampaignPromptRequest) -> Any:
         "status": "success",
         "message": "Auto-configured campaign plan generated and verified successfully.",
         "data": {
-            "user_id": request.user_id,
-            "language": request.language,
+            "user_id": payload.user_id,
+            "language": payload.language,
             "campaign_plan": plan.to_dict(),
             "provider_route": provider_details or {
                 "provider_id": plan.recommended_provider,

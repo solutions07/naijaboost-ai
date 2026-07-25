@@ -4,11 +4,28 @@
     let isRecording = false;
     let lastDeficitAmount = 0;
 
-    // Active session is fixed to the primary production account
-    const ACTIVE_USER_ID = 'ceo_solutions007';
-
     function getActiveUser() {
-        return ACTIVE_USER_ID;
+        const userId = localStorage.getItem('user_id');
+        if (!userId) {
+            window.location.href = '/';
+            return null;
+        }
+        return userId;
+    }
+
+    function getAuthHeaders() {
+        const token = localStorage.getItem('access_token');
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': token ? `Bearer ${token}` : ''
+        };
+    }
+
+    function logout() {
+        localStorage.removeItem('user_id');
+        localStorage.removeItem('access_token');
+        document.cookie = "session_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        window.location.href = '/';
     }
 
     // Initialize on Load
@@ -21,7 +38,7 @@
         if (urlParams.get('payment') === 'success') {
             const ref = urlParams.get('trxref') || urlParams.get('reference');
             if (ref) {
-                fetch(`/api/v1/payment/verify/${ref}`, { method: 'POST' })
+                fetch(`/api/v1/payment/verify/${ref}`, { method: 'POST', headers: getAuthHeaders() })
                     .then(res => res.json())
                     .then(data => {
                         if (data.status === 'success') {
@@ -163,7 +180,7 @@
         try {
             const response = await fetch('/api/v1/campaign/prompt', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({
                     user_id: getActiveUser(),
                     prompt: promptText,
@@ -275,7 +292,7 @@
         try {
             const response = await fetch('/api/v1/payment/initialize', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders(),
                 body: JSON.stringify({
                     user_id: userId,
                     amount_ngn: amount,
@@ -309,7 +326,7 @@
                                 showFullPageLoader("Verifying Payment with Paystack...");
                                 await fetch('/api/v1/wallet/credit', {
                                     method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
+                                    headers: getAuthHeaders(),
                                     body: JSON.stringify({
                                         user_id: userId,
                                         amount_ngn: amount,

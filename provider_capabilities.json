@@ -1,0 +1,31 @@
+{
+    "smmmain": {
+        "core_strengths": [],
+        "baseline_cost_multiplier": 1.5
+    },
+    "smmkings": {
+        "core_strengths": [],
+        "baseline_cost_multiplier": 0.8
+    },
+    "bulqfollowers": {
+        "core_strengths": [
+            "youtube_watch_time"
+        ],
+        "baseline_cost_multiplier": 1.0
+    },
+    "secser": {
+        "core_strengths": [
+            "shazam_plays"
+        ],
+        "baseline_cost_multiplier": 1.5
+    },
+    "justanotherpanel": {
+        "core_strengths": [
+            "youtube_watch_time",
+            "tiktok_followers",
+            "instagram_likes",
+            "audiomack_streams"
+        ],
+        "baseline_cost_multiplier": 0.85
+    }
+}

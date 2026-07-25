@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NaijaBoost AI: Public Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    {% include 'components/base/styles.html' %}
+    <style>
+        .landing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 3rem;
+            background: rgba(7, 9, 14, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .landing-nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .landing-nav a {
+            color: #fff;
+            text-decoration: none;
+            font-family: var(--font-main);
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .landing-nav a:hover {
+            color: var(--accent-orange);
+        }
+
+        .hero-section {
+            padding: 6rem 2rem;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-section h1 {
+            font-family: var(--font-main);
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff, #fb9129);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            line-height: 1.6;
+        }
+
+        .auth-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 450px;
+            margin: 0 auto 5rem auto;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+
+        .auth-card h3 {
+            font-family: var(--font-main);
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .auth-card p {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .auth-tab.active {
+            color: var(--accent-orange);
+            border-bottom: 2px solid var(--accent-orange);
+        }
+
+        .auth-form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .auth-form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .auth-form-group input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-family: var(--font-body);
+        }
+
+        .auth-form-group input:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+    </style>
+</head>
+<body>
+    {% include 'components/notifications/engine.html' %}
+    {% include 'components/loaders/full_page.html' %}
+
+    <header class="landing-header">
+        <div class="brand-section">
+            <div class="brand-logo">NB</div>
+            <div class="brand-text">
+                <h1 style="font-size: 1.25rem;">NaijaBoost AI</h1>
+            </div>
+        </div>
+        <nav class="landing-nav">
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#contact">Contact</a>
+            <button class="btn-submit" onclick="document.getElementById('authCard').scrollIntoView({behavior: 'smooth'})" style="padding: 0.6rem 1.5rem;">Sign In</button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <h1>Build your Brand. Boost your Hustle.</h1>
+            <p>Access the world's fastest SMM wholesalers via conversational AI. Speak your goals, and our intelligent routing engine deploys your campaign across top-tier providers instantly.</p>
+        </section>
+
+        <section id="authCard" class="auth-card">
+            <h3>Welcome to NaijaBoost AI</h3>
+            <p>Sign in to access your dashboard.</p>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+                <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</button>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuth(event)">
+                <div class="auth-form-group" id="groupEmail">
+                    <label>Email Address</label>
+                    <input type="email" id="authEmail" required placeholder="you@example.com">
+                </div>
+                <div class="auth-form-group">
+                    <label>Password</label>
+                    <input type="password" id="authPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn-submit" style="width: 100%; margin-top: 1rem;" id="authBtn">Secure Sign In</button>
+            </form>
+        </section>
+
+        <section id="features" class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h4>Algorithmic Routing</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">We automatically route your campaign to the cheapest, fastest Category A wholesaler.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎤</div>
+                <h4>Voice-to-Prompt</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">Just speak your goals. Our multilingual AI interprets Pidgin, Yoruba, Igbo, and English.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h4>Instant Delivery</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">Payments and campaigns are dispatched within 250 milliseconds with high SLA guarantees.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('access_token');
+            const sessionCookie = document.cookie.split('; ').find(row => row.startsWith('session_token='));
+            if (token && sessionCookie) {
+                window.location.href = '/dashboard';
+            }
+        });
+
+        let currentMode = 'login';
+
+        function switchTab(mode) {
+            currentMode = mode;
+            document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+            document.getElementById('authBtn').innerText = mode === 'login' ? 'Secure Sign In' : 'Create Account';
+        }
+
+        async function handleAuth(event) {
+            event.preventDefault();
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+
+            if(!email || !password) return;
+
+            const endpoint = currentMode === 'login' ? '/api/v1/auth/login' : '/api/v1/auth/register';
+            showFullPageLoader("Authenticating securely...");
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    hideFullPageLoader();
+                    NB_Notifications.show(data.detail || data.message || "Authentication failed.", "error");
+                    return;
+                }
+
+                // If registration successful, auto-login or ask them to login
+                if (currentMode === 'register') {
+                    // Assume register doesn't return JWT directly, so switch to login and auto-fill
+                    switchTab('login');
+                    hideFullPageLoader();
+                    NB_Notifications.show("Account created successfully! Please sign in.", "success");
+                    return;
+                }
+
+                // Login logic
+                if (data.access_token) {
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('user_id', data.user_id || email.split('@')[0]); // Fallback if user_id is missing
+                    
+                    // Set secure cookie for HTML routes
+                    // In a true prod app, we'd use Secure; HttpOnly if handled strictly via backend
+                    // But here we set a standard cookie so the backend can read it on `/dashboard` rendering
+                    const expiry = new Date();
+                    expiry.setTime(expiry.getTime() + (7 * 24 * 60 * 60 * 1000)); // 7 days
+                    document.cookie = `session_token=${data.access_token}; expires=${expiry.toUTCString()}; path=/`;
+
+                    window.location.href = '/dashboard';
+                }
+
+            } catch (err) {
+                hideFullPageLoader();
+                console.error(err);
+                NB_Notifications.show("Network error communicating with auth server.", "error");
+            }
+        }
+    </script>
+</body>
+</html>

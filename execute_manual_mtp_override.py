@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 import json
-import sqlite3
+import psycopg2
 import datetime
 import requests
 from dotenv import load_dotenv
@@ -89,45 +89,59 @@ def run_manual_override() -> None:
         order_id_str = str(order_id_int)
         status = "processing_mtp_cleared" if "order" in order_data else "mtp_override_attempted"
 
-    db_path = "mtp_campaigns.db"
+    db_url = os.environ.get("DATABASE_URL", "postgresql://localhost:5432/naijaboost")
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    with sqlite3.connect(db_path) as conn:
-        cur = conn.cursor()
-        # Update Entry ID 13 in campaigns table
-        cur.execute(
-            """
-            UPDATE campaigns 
-            SET quantity = ?, order_id = ?, status = ?, updated_at = ?, metadata = ?
-            WHERE id = 13
-            """,
-            (
-                QUANTITY, order_id_str, status, now_str,
-                json.dumps({"override": True, "cleared_wallet": True, "api_response": order_data})
+    conn = psycopg2.connect(db_url)
+    try:
+        with conn.cursor() as cur:
+            # Update Entry ID 13 in campaigns table
+            cur.execute(
+                """
+                UPDATE campaigns 
+                SET quantity = %s, order_id = %s, status = %s, updated_at = %s, metadata = %s
+                WHERE id = 13
+                """,
+                (
+                    QUANTITY, order_id_str, status, now_str,
+                    json.dumps({"override": True, "cleared_wallet": True, "api_response": order_data})
+                )
             )
-        )
 
-        # Insert new order log event
-        cur.execute(
-            """
-            INSERT INTO order_log (campaign_id, order_id, event, detail, created_at)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (13, order_id_str, "MANUAL_OVERRIDE_WALLET_CLEARED", json.dumps(order_data), now_str)
-        )
-
-        # Update or insert audited_orders
-        cur.execute(
-            """
-            INSERT OR REPLACE INTO audited_orders (
-                order_id, campaign_name, service_type, promised, baseline, status, remains, delivered, deficit, flag, last_checked
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                order_id_int, "Simple Logic Apple Music Phase 6 (3,100 Streams)", "music_streaming", QUANTITY, 0, status, QUANTITY, 0, 0, "MTP_CLEARED", now_str
+            # Insert new order log event
+            cur.execute(
+                """
+                INSERT INTO order_log (campaign_id, order_id, event, detail, created_at)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (13, order_id_str, "MANUAL_OVERRIDE_WALLET_CLEARED", json.dumps(order_data), now_str)
             )
-        )
-        conn.commit()
+
+            # Update or insert audited_orders
+            cur.execute(
+                """
+                INSERT INTO audited_orders (
+                    order_id, campaign_name, service_type, promised, baseline, status, remains, delivered, deficit, flag, last_checked
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (order_id) DO UPDATE SET
+                    campaign_name = EXCLUDED.campaign_name,
+                    service_type = EXCLUDED.service_type,
+                    promised = EXCLUDED.promised,
+                    baseline = EXCLUDED.baseline,
+                    status = EXCLUDED.status,
+                    remains = EXCLUDED.remains,
+                    delivered = EXCLUDED.delivered,
+                    deficit = EXCLUDED.deficit,
+                    flag = EXCLUDED.flag,
+                    last_checked = EXCLUDED.last_checked
+                """,
+                (
+                    order_id_int, "Simple Logic Apple Music Phase 6 (3,100 Streams)", "music_streaming", QUANTITY, 0, status, QUANTITY, 0, 0, "MTP_CLEARED", now_str
+                )
+            )
+            conn.commit()
+    finally:
+        conn.close()
 
     # Update user wallet to reflect the dynamic NGN/USD values for 3,100 streams ($18.879 USD)
     exact_cost_usd = round(QUANTITY * 0.00609, 4)  # $18.8790
@@ -143,12 +157,16 @@ def run_manual_override() -> None:
         print(f"\nUser wallet deduction note/exception: {exc}")
 
     # Display updated Entry ID 13 record from database
-    with sqlite3.connect(db_path) as conn:
-        cur = conn.cursor()
-        r_camp = cur.execute("SELECT id, panel_id, service_id, quantity, order_id, status, updated_at FROM campaigns WHERE id = 13").fetchone()
-        if r_camp:
-            print("\nVerified Target Record (Entry ID 13 in `campaigns`):")
-            print(f"ID: {r_camp[0]} | Panel: {r_camp[1]} | Service: {r_camp[2]} | Qty: {r_camp[3]} | OrderID: {r_camp[4]} | Status: {r_camp[5]} | Updated: {r_camp[6]}")
+    conn = psycopg2.connect(db_url)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, panel_id, service_id, quantity, order_id, status, updated_at FROM campaigns WHERE id = 13")
+            r_camp = cur.fetchone()
+            if r_camp:
+                print("\nVerified Target Record (Entry ID 13 in `campaigns`):")
+                print(f"ID: {r_camp[0]} | Panel: {r_camp[1]} | Service: {r_camp[2]} | Qty: {r_camp[3]} | OrderID: {r_camp[4]} | Status: {r_camp[5]} | Updated: {r_camp[6]}")
+    finally:
+        conn.close()
 
     print("\n" + "=" * 104)
     print("              REFACTORED OVERRIDE & WALLET CLEARING COMPLETE")

@@ -1,16 +1,15 @@
 """Tests for Dual-Brain AI Orchestrator and FastAPI endpoints."""
 from __future__ import annotations
 
-import sqlite3
+import psycopg2
 import uuid
-from pathlib import Path
 from typing import Any, Dict
 
 import pytest
 from fastapi.testclient import TestClient
 
 from ai_brain_orchestrator import DualBrainOrchestrator, ParsedServicePlan
-from main import app, get_db_path, lookup_active_providers, lookup_provider_route
+from main import app, get_db_url, lookup_active_providers, lookup_provider_route
 
 
 @pytest.fixture
@@ -19,27 +18,28 @@ def test_client() -> TestClient:
 
 
 def test_database_provider_routes_instantiation_and_seeding() -> None:
-    """Verify that mtp_campaigns.db has provider_routes schema correctly structured with Option A and Option B/C tiers."""
-    db_path = get_db_path()
-    assert db_path.exists(), f"Database not found at {db_path}"
+    """Verify that provider_routes schema correctly structured with Option A and Option B/C tiers."""
+    db_url = get_db_url()
 
-    with sqlite3.connect(db_path) as conn:
-        cursor = conn.cursor()
+    conn = psycopg2.connect(db_url)
+    try:
+        with conn.cursor() as cursor:
+            # Verify schema table exists
+            cursor.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'provider_routes'")
+            assert cursor.fetchone() is not None, "provider_routes table does not exist"
 
-        # Verify schema table exists
-        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='provider_routes'")
-        assert cursor.fetchone() is not None, "provider_routes table does not exist"
+            # Verify Option A (Direct Source) active modules are exactly the 5 Core Wholesalers
+            cursor.execute("SELECT provider_id FROM provider_routes WHERE is_active = true AND tier = 'Option A (Direct Source)'")
+            active_providers = {row[0].lower() for row in cursor.fetchall()}
+            expected_option_a = {"smmmain", "smmkings", "bulqfollowers", "secser", "justanotherpanel"}
+            assert expected_option_a.issubset(active_providers), f"Expected Option A providers {expected_option_a} not subset of {active_providers}"
 
-        # Verify Option A (Direct Source) active modules are exactly the 5 Core Wholesalers
-        cursor.execute("SELECT provider_id FROM provider_routes WHERE is_active = 1 AND tier = 'Option A (Direct Source)'")
-        active_providers = {row[0].lower() for row in cursor.fetchall()}
-        expected_option_a = {"smmmain", "smmkings", "bulqfollowers", "secser", "justanotherpanel"}
-        assert expected_option_a.issubset(active_providers), f"Expected Option A providers {expected_option_a} not subset of {active_providers}"
-
-        # Verify Option B/C (Reseller Cache) inactive modules are seeded with is_active = 0 and weight = 0.1
-        cursor.execute("SELECT COUNT(*) FROM provider_routes WHERE tier = 'Option B/C (Reseller Cache)' AND is_active = 0 AND priority_weight = 0.1")
-        reseller_count = cursor.fetchone()[0]
-        assert reseller_count >= 5, "Option B/C Reseller Cache providers not properly updated"
+            # Verify Option B/C (Reseller Cache) inactive modules are seeded with is_active = false and weight = 0.1
+            cursor.execute("SELECT COUNT(*) FROM provider_routes WHERE tier = 'Option B/C (Reseller Cache)' AND is_active = false AND priority_weight = 0.1")
+            reseller_count = cursor.fetchone()[0]
+            assert reseller_count >= 5, "Option B/C Reseller Cache providers not properly updated"
+    finally:
+        conn.close()
 
 
 def test_dual_brain_orchestrator_process_prompt() -> None:

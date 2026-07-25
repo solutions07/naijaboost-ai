@@ -17,13 +17,13 @@ from __future__ import annotations
 import datetime
 import json
 import os
-import sqlite3
+import psycopg2
 from typing import Any, Dict, List
 
 import requests
 from dotenv import load_dotenv
 
-DB_PATH = "mtp_campaigns.db"
+DB_URL = os.environ.get("DATABASE_URL", "postgresql://localhost:5432/naijaboost")
 DEFAULT_EXCHANGE_RATE_NGN = 1382.02
 
 # Global Markup Configuration Multipliers
@@ -33,53 +33,54 @@ NIGERIAN_PREMIUM_MULTIPLIER = 2.5      # 150% markup for Ultra-Premium Nigerian 
 GUARANTEE_TYPES = ("30-Day Refill", "Lifetime Auto-Refill", "No Drop Premium")
 
 
-def setup_schema_and_flags(db_path: str = DB_PATH) -> None:
+def setup_schema_and_flags(db_url: str = DB_URL) -> None:
     """Ensure `campaigns` and `service_catalog` tables exist and contain required schema flag columns."""
-    with sqlite3.connect(db_path) as conn:
-        cur = conn.cursor()
+    conn = psycopg2.connect(db_url)
+    try:
+        with conn.cursor() as cur:
+            # Create service_catalog table if not exists
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS service_catalog (
+                    id SERIAL PRIMARY KEY,
+                    service_id TEXT UNIQUE NOT NULL,
+                    provider_id TEXT NOT NULL,
+                    service_name TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    wholesale_rate_usd REAL NOT NULL,
+                    retail_multiplier REAL NOT NULL DEFAULT 2.0,
+                    retail_rate_usd REAL NOT NULL,
+                    retail_rate_ngn REAL NOT NULL,
+                    guarantee_type TEXT NOT NULL DEFAULT '30-Day Refill',
+                    is_refillable BOOLEAN NOT NULL DEFAULT true,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+            """)
 
-        # Create service_catalog table if not exists
-        cur.execute("""
-            CREATE TABLE IF NOT EXISTS service_catalog (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                service_id TEXT UNIQUE NOT NULL,
-                provider_id TEXT NOT NULL,
-                service_name TEXT NOT NULL,
-                category TEXT NOT NULL,
-                wholesale_rate_usd REAL NOT NULL,
-                retail_multiplier REAL NOT NULL DEFAULT 2.0,
-                retail_rate_usd REAL NOT NULL,
-                retail_rate_ngn REAL NOT NULL,
-                guarantee_type TEXT NOT NULL DEFAULT '30-Day Refill',
-                is_refillable BOOLEAN NOT NULL DEFAULT 1,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
-            )
-        """)
+            # Add columns
+            try:
+                cur.execute("ALTER TABLE campaigns ADD COLUMN guarantee_type TEXT DEFAULT '30-Day Refill'")
+            except psycopg2.Error:
+                conn.rollback()
 
-        # Add guarantee_type column to campaigns table if missing
-        try:
-            cur.execute("ALTER TABLE campaigns ADD COLUMN guarantee_type TEXT DEFAULT '30-Day Refill'")
-        except sqlite3.OperationalError:
-            pass  # Column already exists
+            try:
+                cur.execute("ALTER TABLE campaigns ADD COLUMN is_refillable BOOLEAN DEFAULT true")
+            except psycopg2.Error:
+                conn.rollback()
 
-        # Add is_refillable column to campaigns table if missing
-        try:
-            cur.execute("ALTER TABLE campaigns ADD COLUMN is_refillable BOOLEAN DEFAULT 1")
-        except sqlite3.OperationalError:
-            pass  # Column already exists
-
-        # Add guarantee_type and is_refillable to audited_orders if missing
-        try:
-            cur.execute("ALTER TABLE audited_orders ADD COLUMN guarantee_type TEXT DEFAULT '30-Day Refill'")
-        except sqlite3.OperationalError:
-            pass
-        try:
-            cur.execute("ALTER TABLE audited_orders ADD COLUMN is_refillable BOOLEAN DEFAULT 1")
-        except sqlite3.OperationalError:
-            pass
+            try:
+                cur.execute("ALTER TABLE audited_orders ADD COLUMN guarantee_type TEXT DEFAULT '30-Day Refill'")
+            except psycopg2.Error:
+                conn.rollback()
+                
+            try:
+                cur.execute("ALTER TABLE audited_orders ADD COLUMN is_refillable BOOLEAN DEFAULT true")
+            except psycopg2.Error:
+                conn.rollback()
 
         conn.commit()
+    finally:
+        conn.close()
 
 
 def calculate_retail_price(
@@ -108,9 +109,9 @@ def calculate_retail_price(
     }
 
 
-def sync_catalog_pricing(db_path: str = DB_PATH) -> List[Dict[str, Any]]:
+def sync_catalog_pricing(db_url: str = DB_URL) -> List[Dict[str, Any]]:
     """Seed and synchronize service catalog prices with automated markup calculations."""
-    setup_schema_and_flags(db_path)
+    setup_schema_and_flags(db_url)
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     sample_services = [
@@ -157,43 +158,46 @@ def sync_catalog_pricing(db_path: str = DB_PATH) -> List[Dict[str, Any]]:
     ]
 
     synced = []
-    with sqlite3.connect(db_path) as conn:
-        cur = conn.cursor()
-        for svc in sample_services:
-            pricing = calculate_retail_price(svc["wholesale_rate_usd"], svc["is_nigerian_premium"])
-            cur.execute("""
-                INSERT INTO service_catalog (
-                    service_id, provider_id, service_name, category,
-                    wholesale_rate_usd, retail_multiplier, retail_rate_usd, retail_rate_ngn,
-                    guarantee_type, is_refillable, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(service_id) DO UPDATE SET
-                    provider_id = excluded.provider_id,
-                    service_name = excluded.service_name,
-                    category = excluded.category,
-                    wholesale_rate_usd = excluded.wholesale_rate_usd,
-                    retail_multiplier = excluded.retail_multiplier,
-                    retail_rate_usd = excluded.retail_rate_usd,
-                    retail_rate_ngn = excluded.retail_rate_ngn,
-                    guarantee_type = excluded.guarantee_type,
-                    is_refillable = excluded.is_refillable,
-                    updated_at = excluded.updated_at
-            """, (
-                svc["service_id"], svc["provider_id"], svc["service_name"], svc["category"],
-                pricing["wholesale_rate_usd"], pricing["multiplier"], pricing["retail_rate_usd"], pricing["retail_rate_ngn"],
-                svc["guarantee_type"], 1 if svc["is_refillable"] else 0, now_str, now_str
-            ))
-            synced.append({
-                "service_id": svc["service_id"],
-                "service_name": svc["service_name"],
-                "guarantee_type": svc["guarantee_type"],
-                **pricing
-            })
+    conn = psycopg2.connect(db_url)
+    try:
+        with conn.cursor() as cur:
+            for svc in sample_services:
+                pricing = calculate_retail_price(svc["wholesale_rate_usd"], svc["is_nigerian_premium"])
+                cur.execute("""
+                    INSERT INTO service_catalog (
+                        service_id, provider_id, service_name, category,
+                        wholesale_rate_usd, retail_multiplier, retail_rate_usd, retail_rate_ngn,
+                        guarantee_type, is_refillable, created_at, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT(service_id) DO UPDATE SET
+                        provider_id = excluded.provider_id,
+                        service_name = excluded.service_name,
+                        category = excluded.category,
+                        wholesale_rate_usd = excluded.wholesale_rate_usd,
+                        retail_multiplier = excluded.retail_multiplier,
+                        retail_rate_usd = excluded.retail_rate_usd,
+                        retail_rate_ngn = excluded.retail_rate_ngn,
+                        guarantee_type = excluded.guarantee_type,
+                        is_refillable = excluded.is_refillable,
+                        updated_at = excluded.updated_at
+                """, (
+                    svc["service_id"], svc["provider_id"], svc["service_name"], svc["category"],
+                    pricing["wholesale_rate_usd"], pricing["multiplier"], pricing["retail_rate_usd"], pricing["retail_rate_ngn"],
+                    svc["guarantee_type"], True if svc["is_refillable"] else False, now_str, now_str
+                ))
+                synced.append({
+                    "service_id": svc["service_id"],
+                    "service_name": svc["service_name"],
+                    "guarantee_type": svc["guarantee_type"],
+                    **pricing
+                })
         conn.commit()
+    finally:
+        conn.close()
     return synced
 
 
-def check_and_trigger_refills(db_path: str = DB_PATH, dry_run: bool = False) -> List[Dict[str, Any]]:
+def check_and_trigger_refills(db_url: str = DB_URL, dry_run: bool = False) -> List[Dict[str, Any]]:
     """
     Background Task Stub: Automated Refill Engine (`check_and_trigger_refills`).
     Queries active order statuses from Option A Wholesalers (`smmmain`, `smmkings`, `bulqfollowers`, `secser`, `justanotherpanel`).
@@ -202,7 +206,7 @@ def check_and_trigger_refills(db_path: str = DB_PATH, dry_run: bool = False) -> 
     without human ticket creation.
     """
     load_dotenv()
-    setup_schema_and_flags(db_path)
+    setup_schema_and_flags(db_url)
 
     # Provider API keys from env
     provider_keys = {
@@ -217,113 +221,118 @@ def check_and_trigger_refills(db_path: str = DB_PATH, dry_run: bool = False) -> 
     refill_results = []
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    with sqlite3.connect(db_path) as conn:
-        cur = conn.cursor()
+    conn = psycopg2.connect(db_url)
+    try:
+        with conn.cursor() as cur:
 
-        # Query active orders from Option A Wholesalers (and active refillable orders)
-        query = """
-            SELECT c.id, c.order_id, c.panel_id, c.service_id, c.quantity, c.status,
-                   COALESCE(c.guarantee_type, '30-Day Refill'), COALESCE(c.is_refillable, 1),
-                   pr.api_endpoint
-            FROM campaigns c
-            LEFT JOIN provider_routes pr ON LOWER(c.panel_id) = LOWER(pr.provider_id)
-            WHERE COALESCE(c.is_refillable, 1) = 1 AND c.order_id IS NOT NULL AND c.order_id != ''
-        """
-        rows = cur.execute(query).fetchall()
+            # Query active orders from Option A Wholesalers (and active refillable orders)
+            query = """
+                SELECT c.id, c.order_id, c.panel_id, c.service_id, c.quantity, c.status,
+                       COALESCE(c.guarantee_type, '30-Day Refill'), COALESCE(c.is_refillable, true),
+                       pr.api_endpoint
+                FROM campaigns c
+                LEFT JOIN provider_routes pr ON LOWER(c.panel_id) = LOWER(pr.provider_id)
+                WHERE COALESCE(c.is_refillable, true) = true AND c.order_id IS NOT NULL AND c.order_id != ''
+            """
+            cur.execute(query)
+            rows = cur.fetchall()
 
-        for row in rows:
-            camp_id, order_id_raw, panel_id, service_id, target_qty, status, guarantee_type, is_refillable, api_url = row
-            if not is_refillable or order_id_raw is None:
-                continue
-            order_id_str = str(order_id_raw)
-            if not order_id_str.isdigit():
-                continue
+            for row in rows:
+                camp_id, order_id_raw, panel_id, service_id, target_qty, status, guarantee_type, is_refillable, api_url = row
+                if not is_refillable or order_id_raw is None:
+                    continue
+                order_id_str = str(order_id_raw)
+                if not order_id_str.isdigit():
+                    continue
 
-            order_id = int(order_id_str)
-            panel_id_lower = str(panel_id).lower() if panel_id else ""
-            api_key = provider_keys.get(panel_id_lower, "")
-            if not api_url:
-                api_url = f"https://{panel_id_lower}.com/api/v2"
+                order_id = int(order_id_str)
+                panel_id_lower = str(panel_id).lower() if panel_id else ""
+                api_key = provider_keys.get(panel_id_lower, "")
+                if not api_url:
+                    api_url = f"https://{panel_id_lower}.com/api/v2"
 
-            # Check status and deficit
-            # For demonstration and live audit, if order is marked drop, under-delivered, or deficit > 0, trigger refill
-            # First check audited_orders if exists
-            aud_row = cur.execute(
-                "SELECT delivered, deficit, flag FROM audited_orders WHERE order_id = ?",
-                (order_id,)
-            ).fetchone()
-
-            delivered = aud_row[0] if aud_row and aud_row[0] is not None else target_qty
-            deficit = aud_row[1] if aud_row and aud_row[1] is not None else 0
-            flag = aud_row[2] if aud_row and aud_row[2] is not None else "OK"
-
-            # Check if refill needed (drop detected below target count or status indicates drop)
-            needs_refill = (delivered < target_qty) or (deficit > 0) or ("drop" in str(status).lower()) or (flag in ("DEFICIT", "DROP_DETECTED"))
-
-            # Simulate drop check on sample processing order if dry_run test verification is requested
-            if dry_run and order_id == 4196731:
-                needs_refill = True
-                delivered = int(target_qty * 0.92) # simulated 8% drop below target count
-                deficit = target_qty - delivered
-
-            if needs_refill:
-                refill_payload = {
-                    "key": api_key,
-                    "action": "refill",
-                    "order": order_id
-                }
-
-                if not dry_run and api_key:
-                    try:
-                        resp = requests.post(api_url, data=refill_payload, timeout=10.0)
-                        api_data = resp.json()
-                        refill_id = api_data.get("refill", api_data.get("refill_id", "REFILL_QUEUED_AUTO"))
-                    except Exception as exc:
-                        api_data = {"error": str(exc)}
-                        refill_id = "REFILL_ERR_API"
-                else:
-                    api_data = {"status": "mock_triggered", "refill": f"RFL_AUTO_{order_id}_{now_str[:10]}"}
-                    refill_id = api_data["refill"]
-
-                # Log automated dispatch event
+                # Check status and deficit
+                # For demonstration and live audit, if order is marked drop, under-delivered, or deficit > 0, trigger refill
+                # First check audited_orders if exists
                 cur.execute(
-                    """
-                    INSERT INTO order_log (campaign_id, order_id, event, detail, created_at)
-                    VALUES (?, ?, ?, ?, ?)
-                    """,
-                    (camp_id, str(order_id), "AUTOMATED_REFILL_DISPATCHED", json.dumps({
+                    "SELECT delivered, deficit, flag FROM audited_orders WHERE order_id = %s",
+                    (order_id,)
+                )
+                aud_row = cur.fetchone()
+
+                delivered = aud_row[0] if aud_row and aud_row[0] is not None else target_qty
+                deficit = aud_row[1] if aud_row and aud_row[1] is not None else 0
+                flag = aud_row[2] if aud_row and aud_row[2] is not None else "OK"
+
+                # Check if refill needed (drop detected below target count or status indicates drop)
+                needs_refill = (delivered < target_qty) or (deficit > 0) or ("drop" in str(status).lower()) or (flag in ("DEFICIT", "DROP_DETECTED"))
+
+                # Simulate drop check on sample processing order if dry_run test verification is requested
+                if dry_run and order_id == 4196731:
+                    needs_refill = True
+                    delivered = int(target_qty * 0.92) # simulated 8% drop below target count
+                    deficit = target_qty - delivered
+
+                if needs_refill:
+                    refill_payload = {
+                        "key": api_key,
+                        "action": "refill",
+                        "order": order_id
+                    }
+
+                    if not dry_run and api_key:
+                        try:
+                            resp = requests.post(api_url, data=refill_payload, timeout=10.0)
+                            api_data = resp.json()
+                            refill_id = api_data.get("refill", api_data.get("refill_id", "REFILL_QUEUED_AUTO"))
+                        except Exception as exc:
+                            api_data = {"error": str(exc)}
+                            refill_id = "REFILL_ERR_API"
+                    else:
+                        api_data = {"status": "mock_triggered", "refill": f"RFL_AUTO_{order_id}_{now_str[:10]}"}
+                        refill_id = api_data["refill"]
+
+                    # Log automated dispatch event
+                    cur.execute(
+                        """
+                        INSERT INTO order_log (campaign_id, order_id, event, detail, created_at)
+                        VALUES (%s, %s, %s, %s, %s)
+                        """,
+                        (camp_id, str(order_id), "AUTOMATED_REFILL_DISPATCHED", json.dumps({
+                            "panel_id": panel_id,
+                            "guarantee_type": guarantee_type,
+                            "target_qty": target_qty,
+                            "delivered": delivered,
+                            "deficit": deficit,
+                            "refill_response": api_data
+                        }), now_str)
+                    )
+
+                    # Update flag in audited_orders
+                    cur.execute(
+                        """
+                        UPDATE audited_orders
+                        SET flag = 'REFILL_IN_PROGRESS', last_checked = %s
+                        WHERE order_id = %s
+                        """,
+                        (now_str, order_id)
+                    )
+
+                    refill_results.append({
+                        "campaign_id": camp_id,
+                        "order_id": order_id,
                         "panel_id": panel_id,
                         "guarantee_type": guarantee_type,
-                        "target_qty": target_qty,
-                        "delivered": delivered,
-                        "deficit": deficit,
-                        "refill_response": api_data
-                    }), now_str)
-                )
-
-                # Update flag in audited_orders
-                cur.execute(
-                    """
-                    UPDATE audited_orders
-                    SET flag = 'REFILL_IN_PROGRESS', last_checked = ?
-                    WHERE order_id = ?
-                    """,
-                    (now_str, order_id)
-                )
-
-                refill_results.append({
-                    "campaign_id": camp_id,
-                    "order_id": order_id,
-                    "panel_id": panel_id,
-                    "guarantee_type": guarantee_type,
-                    "target_quantity": target_qty,
-                    "current_delivered": delivered,
-                    "drop_deficit": deficit,
-                    "refill_id": refill_id,
-                    "status": "DISPATCHED_NO_HUMAN_TICKET"
-                })
+                        "target_quantity": target_qty,
+                        "current_delivered": delivered,
+                        "drop_deficit": deficit,
+                        "refill_id": refill_id,
+                        "status": "DISPATCHED_NO_HUMAN_TICKET"
+                    })
 
         conn.commit()
+    finally:
+        conn.close()
     return refill_results
 
 

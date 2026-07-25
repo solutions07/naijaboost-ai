@@ -4,15 +4,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import sqlite3
+import psycopg2
 import uuid
-from pathlib import Path
 from typing import Generator
 
 import pytest
 from fastapi.testclient import TestClient
 
-from main import app, get_db_path, paystack_gateway
+from main import app, get_db_url, paystack_gateway
 from services.smm_partners.base import InsufficientFundsError
 from wallet_engine import WalletEngine
 
@@ -27,25 +26,33 @@ def temp_wallet_user() -> Generator[str, None, None]:
     """Provide a temporary user ID and clean up after test."""
     user_id = f"test_user_{uuid.uuid4().hex[:8]}"
     yield user_id
-    db_path = get_db_path()
-    if db_path.exists():
-        with sqlite3.connect(db_path) as conn:
-            conn.execute("DELETE FROM wallet_transactions WHERE user_id = ?", (user_id,))
-            conn.execute("DELETE FROM user_wallets WHERE user_id = ?", (user_id,))
+    db_url = get_db_url()
+    conn = psycopg2.connect(db_url)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM wallet_transactions WHERE user_id = %s", (user_id,))
+            cur.execute("DELETE FROM user_wallets WHERE user_id = %s", (user_id,))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+    finally:
+        conn.close()
 
 
 def test_wallet_engine_database_schema() -> None:
     """Verify that user_wallets and wallet_transactions tables exist."""
-    db_path = get_db_path()
-    assert db_path.exists(), f"Database not found at {db_path}"
+    db_url = get_db_url()
 
-    with sqlite3.connect(db_path) as conn:
-        cursor = conn.cursor()
-        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='user_wallets'")
-        assert cursor.fetchone() is not None, "user_wallets table missing"
+    conn = psycopg2.connect(db_url)
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name='user_wallets'")
+            assert cursor.fetchone() is not None, "user_wallets table missing"
 
-        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='wallet_transactions'")
-        assert cursor.fetchone() is not None, "wallet_transactions table missing"
+            cursor.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name='wallet_transactions'")
+            assert cursor.fetchone() is not None, "wallet_transactions table missing"
+    finally:
+        conn.close()
 
 
 def test_wallet_engine_credit_and_balance(temp_wallet_user: str) -> None:
