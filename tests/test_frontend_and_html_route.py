@@ -21,7 +21,7 @@ def test_frontend_template_file_exists() -> None:
     content = landing_file.read_text(encoding="utf-8")
     assert "var(--accent-orange)" in content, "Disruptive Orange accent missing"
     assert "var(--bg-dark)" in content, "Deep Charcoal background missing"
-    assert "NaijaBoost AI" in content and "Build your Brand. Boost your Hustle." in content, "Required header slogan missing"
+    assert "NaijaBoost AI" in content and "Work Smartly. Spend Wisely." in content, "Required header slogan missing"
     assert "aiChatWindow" in content, "AI Consultant Chat window missing"
     assert "authCard" in content, "Auth card missing"
 
@@ -31,7 +31,7 @@ def test_fastapi_html_route_root(test_client: TestClient) -> None:
     assert response.status_code == 200, response.text
     assert "text/html" in response.headers.get("content-type", "").lower()
     assert "NaijaBoost AI" in response.text
-    assert "Build your Brand. Boost your Hustle." in response.text
+    assert "Work Smartly. Spend Wisely." in response.text
 
 
 def test_fastapi_status_endpoint(test_client: TestClient) -> None:
