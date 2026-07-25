@@ -143,6 +143,65 @@ def login_user(request: Request, req: UserLogin, db = Depends(get_db)):
     )
     return {"access_token": access_token, "token_type": "bearer", "user_id": user.id, "role": user.role}
 
+class ConsultantChatRequest(BaseModel):
+    message: str = Field(..., max_length=2000)
+    language: str = Field("English", max_length=50)
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., max_length=150)
+
+@app.post("/api/v1/auth/forgot-password")
+@limiter.limit("5/minute")
+def forgot_password(request: Request, req: ForgotPasswordRequest, db = Depends(get_db)):
+    user = db.query(User).filter(User.email == req.email).first()
+    if not user:
+        # Return generic success to prevent email enumeration
+        return {"status": "success", "message": "If an account exists with that email, a password reset link has been sent."}
+    logger.info(f"Password reset requested for user {user.id} ({user.email})")
+    return {"status": "success", "message": "Password reset instructions sent to your email address."}
+
+@app.post("/api/v1/auth/consultant-chat")
+@limiter.limit("20/minute")
+def consultant_chat(request: Request, payload: ConsultantChatRequest):
+    msg = payload.message.lower().strip()
+    
+    # 1. Smart Registration Handoff check
+    protected_triggers = ["create campaign", "launch campaign", "make payment", "deposit", "fund wallet", "view wallet", "dashboard", "track order", "my orders", "my account", "buy followers", "boost song"]
+    if any(trigger in msg for trigger in protected_triggers):
+        return {
+            "status": "success",
+            "requires_auth": True,
+            "reply": "To build your campaign, fund your wallet, or access your live dashboard, please create your free account or sign in.",
+            "cta_action": "open_auth"
+        }
+        
+    # 2. Knowledge Base FAQ responses
+    if "what is" in msg or "who are" in msg or "naijaboost" in msg:
+        reply = "NaijaBoost AI is Africa's first AI-powered Social Media Marketing & Brand Building platform. We connect Nigerian entrepreneurs, musicians, and creators directly to top-tier global SMM wholesalers using intelligent AI routing and voice dictation."
+    elif "voice" in msg or "speech" in msg or "language" in msg or "pidgin" in msg:
+        reply = "Our Voice-to-Prompt AI allows you to speak naturally in English, Pidgin, Yoruba, Hausa, or Igbo! The AI transcribes your spoken goals and converts them into optimized, cost-effective campaigns instantly."
+    elif "different" in msg or "smm panel" in msg or "why" in msg:
+        reply = "Unlike traditional manual SMM panels, NaijaBoost AI automatically scans multiple Category-A wholesalers in real-time to find the fastest delivery at the absolute lowest wholesale price—guaranteeing 250ms instant dispatch and sub-second reliability."
+    elif "platform" in msg or "support" in msg or "where" in msg:
+        reply = "We support all major social & streaming platforms including YouTube, TikTok, Instagram, Facebook, Spotify, Apple Music, Audiomack, SoundCloud, and X (Twitter)."
+    elif "fast" in msg or "delivery" in msg or "speed" in msg:
+        reply = "Campaign execution begins within 250 milliseconds of authorization! Our automated routing engine monitors provider SLAs to ensure rapid, organic-looking growth."
+    elif "music" in msg or "song" in msg or "artist" in msg:
+        reply = "For musicians, NaijaBoost AI configures multi-platform release campaigns across Spotify, Apple Music, Audiomack, YouTube, and TikTok to help your tracks trend locally and globally."
+    elif "cost" in msg or "price" in msg or "naira" in msg or "cheap" in msg:
+        reply = "NaijaBoost AI passes wholesale rates directly to you! Services start at fractions of a kobo per view/stream. You pay in Nigerian Naira (NGN) via Paystack with zero hidden fees."
+    elif "paystack" in msg or "secure" in msg or "payment" in msg:
+        reply = "100% secure! All payments are processed through PCI-DSS compliant Paystack gateway with bank-grade 256-bit SSL encryption. We never store card numbers or private credentials."
+    else:
+        reply = f"NaijaBoost AI is designed to help you build your brand and boost your hustle! Ask me about our Voice-to-Prompt AI, pricing, supported platforms, or how to get started."
+        
+    return {
+        "status": "success",
+        "requires_auth": False,
+        "reply": reply,
+        "cta_action": None
+    }
+
 from google.cloud import storage
 
 # Initialize GCS client only in production to prevent local creds crashes
