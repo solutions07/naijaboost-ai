@@ -420,17 +420,17 @@
             color: #fff;
         }
 
-        /* Password Strength Meter */
+        /* Password Strength & Criteria Hardening Styles */
         .password-strength-container {
             margin-top: 0.4rem;
             display: none;
         }
 
         .strength-bar {
-            height: 4px;
+            height: 5px;
             width: 100%;
             background: rgba(255, 255, 255, 0.1);
-            border-radius: 2px;
+            border-radius: 3px;
             overflow: hidden;
             display: flex;
         }
@@ -438,14 +438,79 @@
         .strength-fill {
             height: 100%;
             width: 0%;
-            transition: all 0.3s ease;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .strength-text {
-            font-size: 0.75rem;
+            font-size: 0.78rem;
+            font-weight: 600;
             color: var(--text-muted);
-            margin-top: 0.25rem;
+            margin-top: 0.3rem;
             display: block;
+        }
+
+        .btn-generate-pass {
+            background: rgba(251, 145, 41, 0.1);
+            border: 1px dashed rgba(251, 145, 41, 0.4);
+            color: var(--accent-orange);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-generate-pass:hover {
+            background: rgba(251, 145, 41, 0.2);
+            border-style: solid;
+        }
+
+        .password-criteria-list {
+            margin-top: 0.6rem;
+            padding: 0.6rem 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .criteria-item {
+            font-size: 0.75rem;
+            color: #6B7280;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: color 0.2s ease;
+        }
+
+        .criteria-item.met {
+            color: #10B981;
+            font-weight: 600;
+        }
+
+        .criteria-icon {
+            font-size: 0.85rem;
+        }
+
+        .pass-match-indicator {
+            font-size: 0.75rem;
+            margin-top: 0.3rem;
+            display: block;
+            font-weight: 600;
+        }
+
+        .pass-match-indicator.match {
+            color: #10B981;
+        }
+
+        .pass-match-indicator.mismatch {
+            color: #EF4444;
         }
 
         .terms-checkbox-group {
@@ -1110,23 +1175,62 @@
                     <div class="auth-form-group">
                         <label>Password</label>
                         <div class="input-wrapper">
-                            <input type="password" id="authPassword" required placeholder="••••••••" oninput="checkPasswordStrength(this.value)">
-                            <button type="button" class="password-toggle-btn" aria-label="Toggle Password Visibility" onclick="togglePasswordVisibility()">👁️</button>
+                            <input type="password" id="authPassword" required placeholder="••••••••" oninput="handlePasswordInput(this.value)">
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle Password Visibility" onclick="togglePasswordVisibility('authPassword')">👁️</button>
                         </div>
+
+                        <!-- 5-Tier Password Strength Meter -->
                         <div class="password-strength-container" id="strengthContainer">
                             <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
-                            <span class="strength-text" id="strengthText">Password Strength</span>
+                            <span class="strength-text" id="strengthText">Password Strength: Enter Password</span>
                         </div>
+
+                        <!-- Generate Password Button (Register Mode) -->
+                        <button type="button" class="btn-generate-pass" id="btnGeneratePass" style="display: none;" onclick="generateStrongPassword()">⚡ Generate Strong Password</button>
+
+                        <!-- Password Requirements Checklist (Register Mode) -->
+                        <div class="password-criteria-list" id="criteriaList" style="display: none;">
+                            <div class="criteria-item" id="critLength"><span class="criteria-icon">•</span> Minimum 8–12 characters</div>
+                            <div class="criteria-item" id="critUpper"><span class="criteria-icon">•</span> Uppercase letter (A-Z)</div>
+                            <div class="criteria-item" id="critLower"><span class="criteria-icon">•</span> Lowercase letter (a-z)</div>
+                            <div class="criteria-item" id="critNumber"><span class="criteria-icon">•</span> Number (0-9)</div>
+                            <div class="criteria-item" id="critSpecial"><span class="criteria-icon">•</span> Special character (!@#$%^&*)</div>
+                        </div>
+
                         <a class="forgot-pass-link" id="forgotPassLink" onclick="openForgotModal()">Forgot Password?</a>
                     </div>
 
+                    <!-- Confirm Password Group (Register Mode) -->
+                    <div class="auth-form-group" id="confirmPassGroup" style="display: none;">
+                        <label>Confirm Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="authConfirmPassword" placeholder="••••••••" oninput="validatePasswordMatch()">
+                            <button type="button" class="password-toggle-btn" aria-label="Toggle Confirm Password Visibility" onclick="togglePasswordVisibility('authConfirmPassword')">👁️</button>
+                        </div>
+                        <span class="pass-match-indicator" id="passMatchText"></span>
+                    </div>
+
                     <div class="terms-checkbox-group" id="termsGroup" style="display: none;">
-                        <input type="checkbox" id="termsCheck">
+                        <input type="checkbox" id="termsCheck" onchange="validateRegistrationForm()">
                         <label for="termsCheck">I agree to the <a href="#" onclick="openModal('termsModal'); return false;" style="color: var(--accent-orange);">Terms of Service</a> & <a href="#" onclick="openModal('privacyModal'); return false;" style="color: var(--accent-orange);">Privacy Policy</a>.</label>
                     </div>
 
                     <button type="submit" class="btn-hero-primary" style="width: 100%; margin-top: 1rem;" id="authBtn">Secure Sign In</button>
                 </form>
+
+                <!-- Post-Registration Email Verification Confirmation Card -->
+                <div id="authSuccessCard" style="display: none; text-align: center; padding: 1.5rem 1rem;">
+                    <div style="font-size: 3rem; margin-bottom: 0.75rem;">✉️</div>
+                    <h3 style="font-size: 1.35rem; font-weight: 800; color: #10B981; margin-bottom: 0.5rem;">Account Created Successfully</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.75rem;">A verification email has been sent to:</p>
+                    <div id="registeredEmailBadge" style="font-weight: 700; color: var(--accent-orange); font-size: 1rem; margin-bottom: 1.25rem; background: rgba(251, 145, 41, 0.1); padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid rgba(251, 145, 41, 0.2); word-break: break-all;"></div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.75rem; line-height: 1.4;">Please verify your email before signing in to access your growth workspace.</p>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button type="button" class="btn-hero-primary" style="width: 100%;" id="resendVerificationBtn" onclick="resendVerificationEmail()">Resend Verification Email</button>
+                        <button type="button" class="btn-hero-secondary" style="width: 100%; font-size: 0.85rem;" onclick="resetAuthFormToLogin()">Back to Sign In</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1445,6 +1549,7 @@
         });
 
         let currentMode = 'login';
+        let lastRegisteredEmail = '';
 
         function switchTab(mode) {
             currentMode = mode;
@@ -1453,8 +1558,26 @@
             document.getElementById('authTitle').innerText = mode === 'login' ? 'Welcome Back' : 'Create Free Account';
             document.getElementById('authSubtitle').innerText = mode === 'login' ? 'Sign in to access your growth workspace.' : 'Join thousands of creators working smartly with AI.';
             document.getElementById('authBtn').innerText = mode === 'login' ? 'Secure Sign In' : 'Create Free Account';
+            
             document.getElementById('termsGroup').style.display = mode === 'register' ? 'flex' : 'none';
             document.getElementById('forgotPassLink').style.display = mode === 'login' ? 'block' : 'none';
+            document.getElementById('btnGeneratePass').style.display = mode === 'register' ? 'block' : 'none';
+            document.getElementById('criteriaList').style.display = mode === 'register' ? 'flex' : 'none';
+            document.getElementById('confirmPassGroup').style.display = mode === 'register' ? 'block' : 'none';
+            
+            // Hide success card if visible
+            document.getElementById('authForm').style.display = 'block';
+            document.getElementById('authSuccessCard').style.display = 'none';
+
+            if (mode === 'register') {
+                handlePasswordInput(document.getElementById('authPassword').value);
+            } else {
+                const btn = document.getElementById('authBtn');
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+                document.getElementById('strengthContainer').style.display = 'none';
+            }
         }
 
         function scrollToAuth(mode) {
@@ -1463,46 +1586,173 @@
             document.getElementById('authEmail').focus();
         }
 
-        function togglePasswordVisibility() {
-            const pwdInput = document.getElementById('authPassword');
-            pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+        function togglePasswordVisibility(fieldId) {
+            const input = document.getElementById(fieldId || 'authPassword');
+            if (input) input.type = input.type === 'password' ? 'text' : 'password';
         }
 
-        function checkPasswordStrength(val) {
+        function handlePasswordInput(val) {
+            checkPasswordCriteria(val);
+            validatePasswordMatch();
+            validateRegistrationForm();
+        }
+
+        function checkPasswordCriteria(val) {
             const container = document.getElementById('strengthContainer');
             const fill = document.getElementById('strengthFill');
             const text = document.getElementById('strengthText');
             
-            if (!val || currentMode === 'login') {
+            if (currentMode === 'login') {
                 container.style.display = 'none';
                 return;
             }
             container.style.display = 'block';
 
-            let score = 0;
-            if (val.length >= 8) score++;
-            if (/[A-Z]/.test(val)) score++;
-            if (/[a-z]/.test(val)) score++;
-            if (/[0-9]/.test(val)) score++;
-            if (/[^A-Za-z0-9]/.test(val)) score++;
+            const cLen = val.length >= 8;
+            const cUpper = /[A-Z]/.test(val);
+            const cLower = /[a-z]/.test(val);
+            const cNum = /[0-9]/.test(val);
+            const cSpec = /[^A-Za-z0-9]/.test(val);
 
-            if (score <= 2) {
-                fill.style.width = '25%';
+            updateCriteriaItem('critLength', cLen, "Minimum 8–12 characters");
+            updateCriteriaItem('critUpper', cUpper, "Uppercase letter (A-Z)");
+            updateCriteriaItem('critLower', cLower, "Lowercase letter (a-z)");
+            updateCriteriaItem('critNumber', cNum, "Number (0-9)");
+            updateCriteriaItem('critSpecial', cSpec, "Special character (!@#$%^&*)");
+
+            let score = 0;
+            if (cLen) score++;
+            if (cUpper) score++;
+            if (cLower) score++;
+            if (cNum) score++;
+            if (cSpec) score++;
+
+            if (!val) {
+                fill.style.width = '0%';
+                fill.style.background = 'transparent';
+                text.innerText = 'Password Strength: Enter Password';
+            } else if (score <= 1) {
+                fill.style.width = '20%';
                 fill.style.background = '#EF4444';
-                text.innerText = 'Strength: Weak';
+                text.innerText = 'Password Strength: Very Weak';
+            } else if (score === 2) {
+                fill.style.width = '40%';
+                fill.style.background = '#F97316';
+                text.innerText = 'Password Strength: Weak';
             } else if (score === 3) {
-                fill.style.width = '50%';
+                fill.style.width = '60%';
                 fill.style.background = '#F59E0B';
-                text.innerText = 'Strength: Medium';
+                text.innerText = 'Password Strength: Fair';
             } else if (score === 4) {
-                fill.style.width = '75%';
+                fill.style.width = '80%';
                 fill.style.background = '#3B82F6';
-                text.innerText = 'Strength: Strong';
+                text.innerText = 'Password Strength: Strong';
             } else {
                 fill.style.width = '100%';
                 fill.style.background = '#10B981';
-                text.innerText = 'Strength: Very Strong';
+                text.innerText = 'Password Strength: Very Strong';
             }
+
+            return score === 5;
+        }
+
+        function updateCriteriaItem(id, isMet, label) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('met', isMet);
+            const icon = isMet ? '✓' : '•';
+            el.innerHTML = `<span class="criteria-icon">${icon}</span> ${label}`;
+        }
+
+        function validatePasswordMatch() {
+            if (currentMode !== 'register') return true;
+            const pwd = document.getElementById('authPassword').value;
+            const confirmPwd = document.getElementById('authConfirmPassword').value;
+            const matchText = document.getElementById('passMatchText');
+
+            if (!confirmPwd) {
+                matchText.innerText = '';
+                matchText.className = 'pass-match-indicator';
+                return false;
+            }
+
+            if (pwd === confirmPwd) {
+                matchText.innerText = '✓ Passwords match';
+                matchText.className = 'pass-match-indicator match';
+                return true;
+            } else {
+                matchText.innerText = '✗ Passwords do not match';
+                matchText.className = 'pass-match-indicator mismatch';
+                return false;
+            }
+        }
+
+        function validateRegistrationForm() {
+            if (currentMode !== 'register') return true;
+            const pwd = document.getElementById('authPassword').value;
+            const confirmPwd = document.getElementById('authConfirmPassword').value;
+            const termsChecked = document.getElementById('termsCheck').checked;
+            const btn = document.getElementById('authBtn');
+
+            const allCriteriaMet = pwd.length >= 8 && /[A-Z]/.test(pwd) && /[a-z]/.test(pwd) && /[0-9]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd);
+            const passwordsMatch = (pwd === confirmPwd) && confirmPwd.length > 0;
+
+            const isValid = allCriteriaMet && passwordsMatch && termsChecked;
+
+            if (isValid) {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+            } else {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            }
+            return isValid;
+        }
+
+        function generateStrongPassword() {
+            const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+            const reqUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const reqLower = "abcdefghijklmnopqrstuvwxyz";
+            const reqNum = "0123456789";
+            const reqSpec = "!@#$%^&*";
+
+            const getRandomChar = (str) => {
+                const arr = new Uint32Array(1);
+                window.crypto.getRandomValues(arr);
+                return str[arr[0] % str.length];
+            };
+
+            let pwd = [
+                getRandomChar(reqUpper),
+                getRandomChar(reqLower),
+                getRandomChar(reqNum),
+                getRandomChar(reqSpec)
+            ];
+
+            for (let i = 4; i < 16; i++) {
+                pwd.push(getRandomChar(charset));
+            }
+
+            // Shuffle array using Fisher-Yates
+            for (let i = pwd.length - 1; i > 0; i--) {
+                const arr = new Uint32Array(1);
+                window.crypto.getRandomValues(arr);
+                const j = arr[0] % (i + 1);
+                [pwd[i], pwd[j]] = [pwd[j], pwd[i]];
+            }
+
+            const generated = pwd.join('');
+            const pwdInput = document.getElementById('authPassword');
+            const confirmInput = document.getElementById('authConfirmPassword');
+            pwdInput.value = generated;
+            confirmInput.value = generated;
+            pwdInput.type = 'text';
+            confirmInput.type = 'text';
+
+            handlePasswordInput(generated);
+            NB_Notifications.show("⚡ Strong password generated and applied!", "success");
         }
 
         /* Real Google OAuth Handler */
@@ -1535,7 +1785,6 @@
                 const data = await res.json();
                 hideFullPageLoader();
                 closeForgotModal();
-                /* Task 7: Refined Toast Copy */
                 NB_Notifications.show(data.message || "Password reset instructions dispatched to your email.", "success");
             } catch (err) {
                 hideFullPageLoader();
@@ -1550,13 +1799,15 @@
 
             if(!email || !password) return;
 
-            if (currentMode === 'register' && !document.getElementById('termsCheck').checked) {
-                NB_Notifications.show("Please accept the Terms of Service & Privacy Policy to create your account.", "warning");
-                return;
+            if (currentMode === 'register') {
+                if (!validateRegistrationForm()) {
+                    NB_Notifications.show("Please ensure all password criteria are met, passwords match, and terms are accepted.", "warning");
+                    return;
+                }
             }
 
             const endpoint = currentMode === 'login' ? '/api/v1/auth/login' : '/api/v1/auth/register';
-            showFullPageLoader("Authenticating securely...");
+            showFullPageLoader(currentMode === 'login' ? "Authenticating securely..." : "Creating your account...");
 
             try {
                 const response = await fetch(endpoint, {
@@ -1574,10 +1825,12 @@
                 }
 
                 if (currentMode === 'register') {
-                    switchTab('login');
                     hideFullPageLoader();
-                    /* Task 7: Refined Reassuring Toast Copy */
-                    NB_Notifications.show("Account created successfully! Please sign in with your email address.", "success");
+                    lastRegisteredEmail = email;
+                    document.getElementById('registeredEmailBadge').innerText = email;
+                    document.getElementById('authForm').style.display = 'none';
+                    document.getElementById('authSuccessCard').style.display = 'block';
+                    NB_Notifications.show("Account created successfully! Verification email dispatched.", "success");
                     return;
                 }
 
@@ -1597,6 +1850,37 @@
                 console.error(err);
                 NB_Notifications.show("Unable to communicate with the server. Please try again.", "error");
             }
+        }
+
+        async function resendVerificationEmail() {
+            if (!lastRegisteredEmail) {
+                NB_Notifications.show("Email address missing. Please register or sign in.", "warning");
+                return;
+            }
+            showFullPageLoader("Resending verification email...");
+            try {
+                const res = await fetch('/api/v1/auth/resend-verification', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: lastRegisteredEmail })
+                });
+                const data = await res.json();
+                hideFullPageLoader();
+                if (res.ok) {
+                    NB_Notifications.show("Verification email dispatched! Please check your inbox.", "success");
+                } else {
+                    NB_Notifications.show(data.detail || "Unable to resend verification email.", "error");
+                }
+            } catch (err) {
+                hideFullPageLoader();
+                NB_Notifications.show("Network error resending verification email.", "error");
+            }
+        }
+
+        function resetAuthFormToLogin() {
+            document.getElementById('authSuccessCard').style.display = 'none';
+            document.getElementById('authForm').style.display = 'block';
+            switchTab('login');
         }
 
         /* AI Assistant Widget Logic */

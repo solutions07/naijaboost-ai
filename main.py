@@ -108,9 +108,35 @@ class UserLogin(BaseModel):
 class ForgotPasswordRequest(BaseModel):
     email: str = Field(..., max_length=150)
 
-class ResetPasswordRequest(BaseModel):
-    token: str = Field(..., max_length=500)
-    new_password: str = Field(..., min_length=8, max_length=128)
+class ResendVerificationRequest(BaseModel):
+    email: str = Field(..., max_length=150)
+
+@app.get("/reset-password")
+def render_reset_password_page(request: Request):
+    """Render the dedicated password reset page."""
+    return templates.TemplateResponse(
+        request=request,
+        name="reset_password.html",
+        context={}
+    )
+
+@app.post("/api/v1/auth/resend-verification")
+@limiter.limit("3/minute")
+def resend_verification_email(request: Request, req: ResendVerificationRequest):
+    from services.supabase_client import is_supabase_configured, supabase_client
+    if is_supabase_configured() and supabase_client:
+        try:
+            supabase_client.auth.resend({"type": "signup", "email": req.email})
+            return {"status": "success", "message": "Verification email resent successfully. Please check your inbox."}
+        except Exception as exc:
+            logger.warning(f"Supabase resend verification error: {exc}")
+            err_msg = str(exc).lower()
+            if "rate limit" in err_msg or "too many requests" in err_msg:
+                raise HTTPException(status_code=429, detail="Please wait a moment before requesting another verification email.")
+            elif "already confirmed" in err_msg:
+                return {"status": "success", "message": "Email is already verified. You can sign in directly."}
+
+    return {"status": "success", "message": "Verification email resent successfully. Please check your inbox."}
 
 @app.post("/api/v1/auth/register")
 @limiter.limit("5/minute")
@@ -124,7 +150,7 @@ def register_user(request: Request, req: UserRegister, db = Depends(get_db)):
             auth_res = supabase_admin.auth.admin.create_user({
                 "email": req.email,
                 "password": req.password,
-                "email_confirm": True
+                "email_confirm": False
             })
             if auth_res and auth_res.user:
                 supabase_user_id = auth_res.user.id
@@ -162,7 +188,7 @@ def register_user(request: Request, req: UserRegister, db = Depends(get_db)):
     db.commit()
     return {
         "status": "success",
-        "message": "Verification email sent. Account registered successfully.",
+        "message": "Account created successfully. A verification email has been dispatched.",
         "data": {"user_id": user_id, "email": req.email}
     }
 
@@ -187,6 +213,12 @@ def login_user(request: Request, req: UserLogin, db = Depends(get_db)):
                 user_id = auth_res.user.id
         except Exception as exc:
             logger.warning(f"Supabase login failed or user fallback required: {exc}")
+            err_str = str(exc).lower()
+            if "email not confirmed" in err_str or "unverified" in err_str:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Email address not verified. Please check your inbox or click Resend Verification Email."
+                )
 
     # 2. Fallback to Local DB Password Hash Verification
     if not access_token:
