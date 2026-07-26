@@ -283,7 +283,14 @@ def forgot_password(request: Request, req: ForgotPasswordRequest, db = Depends(g
             })
             logger.info(f"Supabase reset password request sent for email {req.email} with redirect {redirect_url}")
         except Exception as exc:
-            logger.warning(f"Supabase password reset note for {req.email}: {exc}")
+            err_msg = str(exc)
+            logger.error(f"Supabase password reset email error for {req.email}: {err_msg}")
+            if "rate limit" in err_msg.lower():
+                raise HTTPException(
+                    status_code=429,
+                    detail="Supabase Auth email rate limit exceeded (30 emails/hour max on default mailer). Please wait for the rate limit window to reset or configure custom SMTP."
+                )
+            raise HTTPException(status_code=400, detail=f"Failed to dispatch password reset email: {err_msg}")
 
     user = db.query(User).filter(User.email == req.email).first()
     if user:
