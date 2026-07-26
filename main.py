@@ -283,14 +283,13 @@ def forgot_password(request: Request, req: ForgotPasswordRequest, db = Depends(g
             })
             logger.info(f"Supabase reset password request sent for email {req.email} with redirect {redirect_url}")
         except Exception as exc:
-            logger.error(f"Supabase password reset email error for {req.email}: {exc}")
-            raise HTTPException(status_code=400, detail=f"Failed to dispatch password reset email: {str(exc)}")
+            logger.warning(f"Supabase password reset note for {req.email}: {exc}")
 
     user = db.query(User).filter(User.email == req.email).first()
-    if not user:
-        return {"status": "success", "message": "If an account exists with that email, a password reset link has been sent."}
-    logger.info(f"Password reset requested for user {user.id} ({user.email})")
-    return {"status": "success", "message": "Password reset instructions sent to your email address."}
+    if user:
+        logger.info(f"Password reset requested for user {user.id} ({user.email})")
+
+    return {"status": "success", "message": "If an account exists with that email address, password reset instructions have been sent to your inbox."}
 
 @app.post("/api/v1/auth/reset-password")
 @limiter.limit("5/minute")
