@@ -281,8 +281,10 @@ def forgot_password(request: Request, req: ForgotPasswordRequest, db = Depends(g
             supabase_client.auth.reset_password_for_email(req.email, {
                 "redirect_to": redirect_url
             })
+            logger.info(f"Supabase reset password request sent for email {req.email} with redirect {redirect_url}")
         except Exception as exc:
-            logger.warning(f"Supabase password reset email error: {exc}")
+            logger.error(f"Supabase password reset email error for {req.email}: {exc}")
+            raise HTTPException(status_code=400, detail=f"Failed to dispatch password reset email: {str(exc)}")
 
     user = db.query(User).filter(User.email == req.email).first()
     if not user:
@@ -293,12 +295,55 @@ def forgot_password(request: Request, req: ForgotPasswordRequest, db = Depends(g
 @app.post("/api/v1/auth/reset-password")
 @limiter.limit("5/minute")
 def reset_password(request: Request, req: ResetPasswordRequest, db = Depends(get_db)):
-    from services.supabase_client import is_supabase_configured, supabase_client
-    if is_supabase_configured() and supabase_client:
-        try:
-            supabase_client.auth.update_user({"password": req.new_password})
-        except Exception as exc:
-            logger.warning(f"Supabase update_user password error: {exc}")
+    from services.supabase_client import is_supabase_configured, supabase_admin, supabase_client
+    import jose.jwt
+    
+    token = req.token
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.startswith("Bearer ") and (not token or token == "session_token"):
+        token = auth_header.split("Bearer ")[1].strip()
+
+    if not token or token == "session_token":
+        raise HTTPException(status_code=400, detail="Invalid or missing password reset token. Please request a new reset link.")
+
+    user_id = None
+    user_email = None
+    try:
+        payload = jose.jwt.decode(token, "", options={"verify_signature": False, "verify_aud": False})
+        user_id = payload.get("sub")
+        user_email = payload.get("email")
+    except Exception as exc:
+        logger.warning(f"Could not decode reset token JWT payload: {exc}")
+
+    # 1. Update Supabase Auth user password via Admin Client
+    if is_supabase_configured() and supabase_admin:
+        if user_id:
+            try:
+                supabase_admin.auth.admin.update_user_by_id(user_id, {"password": req.new_password})
+                logger.info(f"Supabase Auth password updated successfully for user_id {user_id}")
+            except Exception as exc:
+                logger.error(f"Supabase admin password update failed for user_id {user_id}: {exc}")
+                raise HTTPException(status_code=400, detail=f"Password update failed: {str(exc)}")
+        else:
+            try:
+                supabase_client.auth.set_session(token, token)
+                supabase_client.auth.update_user({"password": req.new_password})
+                logger.info("Supabase Auth password updated via client set_session")
+            except Exception as exc:
+                logger.error(f"Supabase client password update failed: {exc}")
+                raise HTTPException(status_code=400, detail=f"Password update failed: {str(exc)}")
+
+    # 2. Sync password hash in Local DB
+    user = None
+    if user_id:
+        user = db.query(User).filter(User.id == user_id).first()
+    if not user and user_email:
+        user = db.query(User).filter(User.email == user_email).first()
+        
+    if user:
+        user.password_hash = get_password_hash(req.new_password)
+        db.commit()
+        logger.info(f"Local DB password hash updated for user {user.id}")
 
     return {"status": "success", "message": "Password updated successfully. Please log in with your new password."}
 
