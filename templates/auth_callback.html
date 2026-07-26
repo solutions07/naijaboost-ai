@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticating | NaijaBoost AI</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #0f1115;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .loader-container {
+            text-align: center;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #4a90e2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        p {
+            color: #888;
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="loader-container">
+        <div class="spinner"></div>
+        <h2>Authenticating...</h2>
+        <p>Please wait while we set up your secure session.</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const hash = window.location.hash.substring(1);
+            if (!hash) {
+                window.location.href = '/?error=missing_hash';
+                return;
+            }
+
+            const params = new URLSearchParams(hash);
+            const accessToken = params.get('access_token');
+
+            if (!accessToken) {
+                window.location.href = '/?error=missing_token';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/v1/auth/session', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ access_token: accessToken })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.user_id) {
+                        localStorage.setItem('user_id', data.user_id);
+                    }
+                    localStorage.setItem('access_token', accessToken);
+                    window.location.href = '/dashboard';
+                } else {
+                    const data = await response.json();
+                    console.error('Session sync failed:', data);
+                    window.location.href = '/?error=sync_failed';
+                }
+            } catch (err) {
+                console.error('Network error during session sync:', err);
+                window.location.href = '/?error=network_error';
+            }
+        });
+    </script>
+</body>
+</html>

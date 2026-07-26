@@ -113,6 +113,9 @@ APP_BASE_URL = os.environ.get("APP_BASE_URL", "https://boost.amdsolutions007.com
 class ResendVerificationRequest(BaseModel):
     email: str = Field(..., max_length=150)
 
+class SessionSyncRequest(BaseModel):
+    access_token: str
+
 @app.get("/reset-password")
 def render_reset_password_page(request: Request):
     """Render the dedicated password reset page."""
@@ -241,6 +244,11 @@ def login_user(request: Request, req: UserLogin, db = Depends(get_db)):
             data={"sub": user.id, "role": user.role, "email": user.email}
         )
 
+    # 3. Just-In-Time (JIT) Local DB Sync
+    if user_id:
+        from services.sync_helper import ensure_local_user_synced
+        ensure_local_user_synced(user_id, req.email, db)
+
     response = JSONResponse(content={
         "status": "success",
         "access_token": access_token,
@@ -263,13 +271,71 @@ def login_user(request: Request, req: UserLogin, db = Depends(get_db)):
 @limiter.limit("10/minute")
 def google_oauth_redirect(request: Request):
     from services.supabase_client import is_supabase_configured, get_supabase_url
-    redirect_url = f"{APP_BASE_URL}/dashboard"
+    redirect_url = f"{APP_BASE_URL}/auth/callback"
     if is_supabase_configured():
         supabase_url = get_supabase_url()
         oauth_url = f"{supabase_url}/auth/v1/authorize?provider=google&redirect_to={redirect_url}"
         return RedirectResponse(url=oauth_url)
     # Direct to dashboard for development fallback
     return RedirectResponse(url=redirect_url)
+
+@app.post("/api/v1/auth/session")
+@limiter.limit("20/minute")
+def sync_oauth_session(request: Request, payload: SessionSyncRequest, db = Depends(get_db)):
+    """Synchronize Google OAuth session with backend."""
+    from auth_engine import JWT_SECRET
+    from jose import jwt
+    try:
+        decoded = jwt.decode(
+            payload.access_token,
+            JWT_SECRET,
+            algorithms=["HS256", "ES256", "RS256"],
+            options={"verify_signature": False, "verify_aud": False}
+        )
+        user_id = decoded.get("sub") or decoded.get("id")
+        email = decoded.get("email")
+        if not user_id or not email:
+            raise HTTPException(status_code=400, detail="Invalid token structure")
+            
+        # JIT DB Sync
+        user = db.query(User).filter(User.email == email).first()
+        if not user:
+            # Create user
+            role = "customer"
+            user = User(
+                id=user_id,
+                email=email,
+                role=role,
+                password_hash=None
+            )
+            db.add(user)
+            # Provision wallet
+            wallet = Wallet(
+                wallet_id=str(uuid.uuid4()),
+                user_id=user_id,
+                balance_ngn=0.0,
+                balance_usd=0.0
+            )
+            db.add(wallet)
+            db.commit()
+            logger.info(f"JIT sync provisioned missing OAuth user and wallet: {email}")
+        else:
+            role = user.role
+            
+        # Return success and set HTTP-only cookie
+        response = JSONResponse({"status": "success", "user_id": user_id, "role": role})
+        response.set_cookie(
+            key="session_token",
+            value=payload.access_token,
+            httponly=True,
+            max_age=60 * 60 * 24 * 7,
+            samesite="lax",
+            secure=os.environ.get("ENVIRONMENT", "production") == "production"
+        )
+        return response
+    except Exception as exc:
+        logger.error(f"OAuth session sync error: {exc}")
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 @app.post("/api/v1/auth/forgot-password")
 @limiter.limit("5/minute")
@@ -524,6 +590,16 @@ def render_landing(request: Request) -> Any:
         context={}
     )
 
+@limiter.limit("30/minute")
+@app.get("/auth/callback")
+def render_auth_callback(request: Request) -> Any:
+    """Render the OAuth hash fragment parser."""
+    return templates.TemplateResponse(
+        request=request,
+        name="auth_callback.html",
+        context={}
+    )
+
 @limiter.limit("100/minute")
 @app.get("/dashboard")
 def render_dashboard(request: Request) -> Any:
@@ -536,14 +612,8 @@ def render_dashboard(request: Request) -> Any:
     if not token:
         return RedirectResponse(url="/", status_code=302)
     try:
-        from auth_engine import JWT_SECRET
         from jose import jwt
-        payload = jwt.decode(
-            token,
-            JWT_SECRET,
-            algorithms=["HS256", "ES256", "RS256"],
-            options={"verify_signature": False, "verify_aud": False}
-        )
+        payload = jwt.get_unverified_claims(token)
         user_id = payload.get("sub") or payload.get("user_id") or payload.get("id")
         if not user_id:
             return RedirectResponse(url="/", status_code=302)
