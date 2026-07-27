@@ -381,7 +381,7 @@ def reset_password(request: Request, req: ResetPasswordRequest, db = Depends(get
     user_id = None
     user_email = None
     try:
-        payload = jose.jwt.decode(token, "", options={"verify_signature": False, "verify_aud": False})
+        payload = jose.jwt.get_unverified_claims(token)
         user_id = payload.get("sub")
         user_email = payload.get("email")
     except Exception as exc:
@@ -397,13 +397,7 @@ def reset_password(request: Request, req: ResetPasswordRequest, db = Depends(get
                 logger.error(f"Supabase admin password update failed for user_id {user_id}: {exc}")
                 raise HTTPException(status_code=400, detail=f"Password update failed: {str(exc)}")
         else:
-            try:
-                supabase_client.auth.set_session(token, token)
-                supabase_client.auth.update_user({"password": req.new_password})
-                logger.info("Supabase Auth password updated via client set_session")
-            except Exception as exc:
-                logger.error(f"Supabase client password update failed: {exc}")
-                raise HTTPException(status_code=400, detail=f"Password update failed: {str(exc)}")
+            raise HTTPException(status_code=400, detail="Invalid recovery token: user_id could not be extracted.")
 
     # 2. Sync password hash in Local DB
     user = None
@@ -413,11 +407,45 @@ def reset_password(request: Request, req: ResetPasswordRequest, db = Depends(get
         user = db.query(User).filter(User.email == user_email).first()
         
     if user:
+        from auth_engine import get_password_hash, create_access_token
         user.password_hash = get_password_hash(req.new_password)
         db.commit()
         logger.info(f"Local DB password hash updated for user {user.id}")
 
-    return {"status": "success", "message": "Password updated successfully. Please log in with your new password."}
+    # 3. Auto-Login
+    access_token = None
+    if user:
+        try:
+            auth_res = supabase_client.auth.sign_in_with_password({
+                "email": user.email,
+                "password": req.new_password
+            })
+            access_token = auth_res.session.access_token
+        except Exception as e:
+            logger.warning(f"Failed to auto-login with Supabase after reset: {e}. Falling back to local token.")
+            access_token = create_access_token(data={"sub": user.id, "role": user.role, "email": user.email})
+    
+    if not access_token:
+        # Fallback if auto-login totally fails but password was reset
+        return JSONResponse(content={"status": "success", "message": "Password updated successfully. Please log in with your new password."})
+
+    response = JSONResponse(content={
+        "status": "success", 
+        "message": "Password updated successfully.",
+        "access_token": access_token,
+        "user_id": user.id
+    })
+    
+    import os
+    response.set_cookie(
+        key="session_token",
+        value=access_token,
+        httponly=True,
+        max_age=60 * 60 * 24 * 7,
+        samesite="lax",
+        secure=os.environ.get("ENVIRONMENT", "production") == "production"
+    )
+    return response
 
 @app.post("/api/v1/auth/logout")
 @limiter.limit("20/minute")
