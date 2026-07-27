@@ -13,7 +13,7 @@ import logging
 import os
 import uuid
 import requests
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -88,6 +88,34 @@ class WalletEngine:
                 return {"user_id": user_id, "balance_ngn": wallet.balance_ngn, "balance_usd": wallet.balance_usd}
         return {"user_id": user_id, "balance_ngn": 0.0, "balance_usd": 0.0}
 
+    def get_user_transactions(self, user_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+        """Retrieve recent transactions for a specific user."""
+        if not user_id:
+            raise ValueError("user_id cannot be empty.")
+            
+        with self.Session() as session:
+            wallet = session.query(Wallet).filter(Wallet.user_id == user_id).first()
+            if not wallet:
+                return []
+                
+            txns = session.query(WalletTransaction).filter(
+                WalletTransaction.wallet_id == wallet.wallet_id
+            ).order_by(WalletTransaction.created_at.desc()).limit(limit).all()
+            
+            return [
+                {
+                    "id": txn.id,
+                    "transaction_id": txn.transaction_id,
+                    "amount_ngn": txn.amount_ngn,
+                    "amount_usd": txn.amount_usd,
+                    "exchange_rate": txn.exchange_rate,
+                    "gateway": txn.gateway,
+                    "type": txn.type,
+                    "status": txn.status,
+                    "created_at": txn.created_at.isoformat() if txn.created_at else None
+                }
+                for txn in txns
+            ]
     def credit_wallet(
         self,
         user_id: str,

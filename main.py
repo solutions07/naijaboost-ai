@@ -695,6 +695,22 @@ def get_user_wallet_balance(request: Request, user_id: str, current_user: dict =
         raise HTTPException(status_code=500, detail="Internal error retrieving wallet balance.")
 
 
+@limiter.limit("50/minute")
+@app.get("/api/v1/wallet/transactions")
+def get_user_transactions(request: Request, current_user: dict = Depends(get_current_user)):
+    """Retrieve recent wallet transactions for the authenticated user."""
+    user_id = current_user.get("user_id") or current_user.get("id") or current_user.get("sub")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User ID not found in token.")
+    try:
+        limit = int(request.query_params.get("limit", 50))
+        txns = wallet_engine.get_user_transactions(user_id, limit=limit)
+        return {"status": "success", "data": txns}
+    except Exception as exc:
+        logger.exception(f"Error fetching wallet transactions for user '{user_id}'")
+        raise HTTPException(status_code=500, detail="Internal error retrieving transactions.")
+
+
 @limiter.limit("10/minute")
 @app.post("/api/v1/wallet/credit")
 def credit_user_wallet(request: Request, payload: WalletCreditRequest, current_user: dict = Depends(get_current_user))-> Dict[str, Any]:

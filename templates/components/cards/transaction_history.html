@@ -229,31 +229,66 @@
 </div>
 
 <script>
-    // Frontend-only dummy logic until backend APIs are ready
-    function initializeTransactionHistory() {
+    async function initializeTransactionHistory() {
         const tbody = document.getElementById('thTableBody');
-        // If we want to simulate data loading:
-        /*
-        tbody.innerHTML = `
-            <tr>
-                <td>Jul 19, 2026 14:30</td>
-                <td style="font-family: monospace; color: var(--accent-orange);">NB-YTB-89A1</td>
-                <td>YouTube Views</td>
-                <td>5,000 units</td>
-                <td><span class="nb-badge success">Completed</span></td>
-            </tr>
-            <tr>
-                <td>Jul 18, 2026 09:15</td>
-                <td style="font-family: monospace; color: var(--accent-orange);">PAY-REF-XY99</td>
-                <td>Wallet Topup</td>
-                <td>₦15,000.00</td>
-                <td><span class="nb-badge success">Successful</span></td>
-            </tr>
-        `;
-        document.getElementById('thStart').innerText = "1";
-        document.getElementById('thEnd').innerText = "2";
-        document.getElementById('thTotal').innerText = "2";
-        */
+        const token = localStorage.getItem('session_token') || sessionStorage.getItem('session_token') || getCookie('session_token');
+        
+        if (!token) {
+            tbody.innerHTML = `<tr><td colspan="5"><div class="nb-th-empty">Please sign in to view transactions.</div></td></tr>`;
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/v1/wallet/transactions', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            const resData = await response.json();
+            
+            if (resData.status === 'success' && resData.data && resData.data.length > 0) {
+                let html = '';
+                resData.data.forEach(txn => {
+                    // Format date
+                    const dateObj = new Date(txn.created_at);
+                    const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    
+                    // Format amounts depending on type
+                    const amountDisp = txn.type === 'deposit' ? `+₦${txn.amount_ngn.toLocaleString('en-US', {minimumFractionDigits:2})}` : `₦${txn.amount_ngn.toLocaleString('en-US', {minimumFractionDigits:2})}`;
+                    const badgeClass = txn.status === 'success' ? 'success' : (txn.status === 'pending' ? 'pending' : 'failed');
+                    const badgeText = txn.status.charAt(0).toUpperCase() + txn.status.slice(1);
+                    const typeText = txn.type === 'deposit' ? 'Wallet Topup' : (txn.type === 'deduction' ? 'Service Order' : 'Refund');
+                    
+                    html += `
+                        <tr>
+                            <td>${formattedDate}</td>
+                            <td style="font-family: monospace; color: var(--accent-orange);">${txn.transaction_id}</td>
+                            <td>${typeText}</td>
+                            <td>${amountDisp}</td>
+                            <td><span class="nb-badge ${badgeClass}">${badgeText}</span></td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+                
+                document.getElementById('thStart').innerText = resData.data.length > 0 ? "1" : "0";
+                document.getElementById('thEnd').innerText = resData.data.length;
+                document.getElementById('thTotal').innerText = resData.data.length;
+            } else {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="nb-th-empty">No recent transactions found.</div></td></tr>`;
+            }
+        } catch (error) {
+            console.error("Error fetching transactions:", error);
+            tbody.innerHTML = `<tr><td colspan="5"><div class="nb-th-empty">Error loading transactions. Please try again.</div></td></tr>`;
+        }
+    }
+    
+    // Helper function to get cookie
+    function getCookie(name) {
+        let value = "; " + document.cookie;
+        let parts = value.split("; " + name + "=");
+        if (parts.length === 2) return parts.pop().split(";").shift();
+        return null;
     }
     
     // Call initialization on DOM load
