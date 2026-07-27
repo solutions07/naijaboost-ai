@@ -156,31 +156,36 @@ def resend_verification_email(request: Request, req: ResendVerificationRequest):
 def register_user(request: Request, req: UserRegister, db = Depends(get_db)):
     from services.supabase_client import is_supabase_configured, supabase_admin, get_supabase_url
     
-    # 1. Supabase Auth Registration if configured
+    # 1. Supabase Auth Registration
     supabase_user_id = None
-    if is_supabase_configured() and supabase_admin:
+    if is_supabase_configured():
+        from services.supabase_client import supabase_client, supabase_admin
+        
+        # PRIMARY: Use client sign_up to automatically trigger Supabase verification email
         try:
-            auth_res = supabase_admin.auth.admin.create_user({
-                "email": req.email,
-                "password": req.password,
-                "email_confirm": False
-            })
-            if auth_res and auth_res.user:
-                supabase_user_id = auth_res.user.id
+            if supabase_client:
+                client_res = supabase_client.auth.sign_up({
+                    "email": req.email,
+                    "password": req.password,
+                    "options": {"email_redirect_to": f"{APP_BASE_URL}/dashboard"}
+                })
+                if client_res and client_res.user:
+                    supabase_user_id = client_res.user.id
         except Exception as exc:
-            logger.warning(f"Supabase admin user creation failed, falling back to client signup: {exc}")
+            logger.warning(f"Supabase client sign_up failed, falling back to admin user creation: {exc}")
+            
+        # FALLBACK: If client sign_up failed, attempt admin creation (no email will be sent automatically)
+        if not supabase_user_id and supabase_admin:
             try:
-                from services.supabase_client import supabase_client
-                if supabase_client:
-                    client_res = supabase_client.auth.sign_up({
-                        "email": req.email,
-                        "password": req.password,
-                        "options": {"email_redirect_to": f"{APP_BASE_URL}/dashboard"}
-                    })
-                    if client_res and client_res.user:
-                        supabase_user_id = client_res.user.id
+                auth_res = supabase_admin.auth.admin.create_user({
+                    "email": req.email,
+                    "password": req.password,
+                    "email_confirm": False
+                })
+                if auth_res and auth_res.user:
+                    supabase_user_id = auth_res.user.id
             except Exception as inner_exc:
-                logger.error(f"Supabase auth registration failed: {inner_exc}")
+                logger.error(f"Supabase auth registration failed completely: {inner_exc}")
 
     # 2. Local Database Sync & Wallet Auto-Provisioning
     existing = db.query(User).filter(User.email == req.email).first()
