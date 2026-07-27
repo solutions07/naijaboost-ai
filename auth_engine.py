@@ -57,6 +57,20 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
         email: str = payload.get("email") or payload.get("user_metadata", {}).get("email", "")
         if user_id is None:
             raise HTTPException(status_code=401, detail="Invalid token payload: missing sub")
+            
+        # JIT Sync
+        try:
+            from main import SessionLocal
+            from services.sync_helper import ensure_local_user_synced
+            db = SessionLocal()
+            try:
+                ensure_local_user_synced(user_id, email, db)
+            finally:
+                db.close()
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).error(f"JIT sync failed in get_current_user: {e}")
+            
         return {"user_id": user_id, "role": role, "email": email}
     except JWTError as exc:
         raise HTTPException(status_code=401, detail=f"Could not validate credentials: {str(exc)}")

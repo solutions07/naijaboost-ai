@@ -116,6 +116,10 @@ class ResendVerificationRequest(BaseModel):
 class SessionSyncRequest(BaseModel):
     access_token: str
 
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
 @app.get("/reset-password")
 def render_reset_password_page(request: Request):
     """Render the dedicated password reset page."""
