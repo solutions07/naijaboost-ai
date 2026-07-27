@@ -287,7 +287,7 @@
         const btnSubmit = document.querySelector('#fundModal .btn-submit');
         if (btnSubmit) btnSubmit.disabled = true;
 
-        NB_Notifications.show("Initializing payment secure gateway...", "loading", "Hold on", 2000);
+        const loadToastId = NB_Notifications.show("Initializing payment secure gateway...", "loading", "Hold on", 2000);
 
         try {
             const response = await fetch('/api/v1/payment/initialize', {
@@ -302,6 +302,7 @@
             });
 
             if (!response.ok) {
+                NB_Notifications.dismiss(loadToastId);
                 const err = await response.json().catch(() => ({ detail: "Payment initialization failed" }));
                 openPaymentFailureModal(`Paystack Initialization Error: ${err.detail || err.message}`);
                 return;
@@ -313,6 +314,7 @@
             const PAYSTACK_PUBLIC_KEY = document.getElementById('paystackPubKeyMeta').content || "pk_live_82813a06033ca504895388aa775b885131f7ae2e";
 
             if (window.PaystackPop && (authData.access_code || authData.reference)) {
+                NB_Notifications.dismiss(loadToastId);
                 closeFundModal();
                 const setupOptions = {
                     key: PAYSTACK_PUBLIC_KEY,
@@ -358,17 +360,21 @@
                 const handler = PaystackPop.setup(setupOptions);
                 handler.openIframe();
             } else if (authData.authorization_url) {
+                NB_Notifications.dismiss(loadToastId);
                 closeFundModal();
                 NB_Notifications.show(`Initiating Live Paystack Checkout for ₦${amount.toLocaleString('en-NG')} (Ref: ${authData.reference}). Redirecting to secure gateway...`, 'success');
                 setTimeout(() => {
                     window.location.href = authData.authorization_url;
                 }, 2000);
             } else if (authData.status === 'error') {
+                NB_Notifications.dismiss(loadToastId);
                 openPaymentFailureModal(`Paystack Error: ${authData.message || 'Could not generate checkout URL.'}`);
             } else {
+                NB_Notifications.dismiss(loadToastId);
                 NB_Notifications.show(`Payment initialized successfully! Reference: ${authData.reference}`, 'success');
             }
         } catch (err) {
+            NB_Notifications.dismiss(loadToastId);
             console.error("Paystack checkout error:", err);
             openPaymentFailureModal(`Failed to connect to Paystack server: ${err.message || err}`);
         } finally {

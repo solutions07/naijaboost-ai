@@ -77,12 +77,18 @@
                 ngnElem.setAttribute('data-value', newNgn);
                 usdElem.setAttribute('data-value', newUsd);
 
+                // Find Wallet Summary elements
+                const summaryNgnElem = document.getElementById('walletSummaryNgn');
+                const summaryUsdElem = document.getElementById('walletSummaryUsd');
+
                 // Animate if changed
                 if (oldNgn !== newNgn) {
                     animateValue(ngnElem, oldNgn, newNgn, 1200, '₦', '', true);
+                    if (summaryNgnElem) animateValue(summaryNgnElem, oldNgn, newNgn, 1200, '₦', '', true);
                 }
                 if (oldUsd !== newUsd) {
                     animateValue(usdElem, oldUsd, newUsd, 1200, '$', '', true);
+                    if (summaryUsdElem) animateValue(summaryUsdElem, oldUsd, newUsd, 1200, '$', '', true);
                 }
             }
         } catch (err) {
