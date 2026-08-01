@@ -50,6 +50,9 @@
         overflow-anchor: none;
         -webkit-overflow-scrolling: touch;
         scroll-behavior: smooth;
+        overflow-x: hidden;
+        width: 100%;
+        max-width: 100vw;
     }
 
     * {
@@ -625,8 +628,8 @@
 
     .quick-actions-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 1.25rem;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
     }
 
     .quick-action-card {
@@ -843,7 +846,120 @@
         }
     }
 
+    /* Mobile Responsiveness Sprint Additions */
+    .language-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+    }
+    .lang-pill {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+        cursor: pointer;
+        white-space: nowrap;
+        min-height: 44px; /* Touch optimization */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition-fast);
+        font-weight: 500;
+    }
+    .lang-pill.active {
+        background: var(--accent-orange);
+        border-color: var(--accent-orange);
+    }
+    .language-selection-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    #promptInput {
+        width: 100%;
+        min-height: 120px;
+        resize: vertical;
+        padding: 1rem;
+        font-size: 1rem;
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-family: inherit;
+        line-height: 1.5;
+    }
+    #promptInput:focus {
+        outline: none;
+    }
+    .textarea-actions {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center;
+        margin-top: 0.5rem; 
+        padding-top: 0.5rem; 
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .textarea-actions .btn-submit {
+        min-height: 44px; /* Touch optimization */
+        padding: 0.85rem 2rem;
+    }
+
+    @media (max-width: 1024px) {
+        .quick-actions-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .app-sidebar {
+            transform: translateX(-100%);
+        }
+        .app-sidebar.open {
+            transform: translateX(0);
+        }
+        .app-main {
+            margin-left: 0;
+        }
+        .dashboard-grid-2col {
+            grid-template-columns: 1fr;
+        }
+        .mobile-bottom-nav {
+            display: flex;
+        }
+        .dashboard-container {
+            padding: 1.25rem;
+            padding-bottom: 5rem;
+        }
+    }
+
     @media (max-width: 640px) {
+        .quick-actions-grid {
+            grid-template-columns: 1fr;
+        }
+        .textarea-actions {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
+        .textarea-actions .voice-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .textarea-actions .btn-submit {
+            width: 100%;
+            margin: 0;
+            justify-content: center;
+        }
+        .language-selection-bar {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .language-pills {
+            justify-content: flex-start;
+        }
         header {
             flex-direction: column;
             align-items: stretch;
@@ -856,6 +972,20 @@
         }
         .topbar-search {
             display: none;
+        }
+        /* Mobile spacing adjustments */
+        .ai-command-workspace, .dashboard-card-section {
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+        .dashboard-container {
+            padding: 1rem;
+            padding-bottom: 5rem;
+            gap: 1.5rem;
+        }
+        main {
+            padding: 1.5rem 1rem;
+            gap: 1.5rem;
         }
     }
 </style>
