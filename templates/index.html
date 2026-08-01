@@ -163,14 +163,11 @@
 
                                 <div class="textarea-wrapper" style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 0.5rem; border: 1px solid rgba(255,255,255,0.05);">
                                     <textarea id="promptInput" aria-label="AI Campaign Prompt" placeholder="e.g. 'I want 5000 music streams for my new Afrobeat track https://audiomack.com/track/xyz with safe drip-feed delivery...'"></textarea>
-                                    <div class="textarea-actions" style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.05);">
-                                        <div class="voice-section">
-                                            <button type="button" class="btn-mic" id="micBtn" onclick="toggleVoiceRecording()" title="Dictate Voice Prompt" aria-label="Toggle Voice Dictation">
-                                                🎤
-                                            </button>
-                                            <span class="voice-status" id="voiceStatus">Click mic to speak</span>
-                                        </div>
-                                        <button type="button" class="btn-submit" id="submitBtn" onclick="this.innerHTML='<span class=\'spinner\'></span> Generating...'; submitCampaignPrompt()" aria-label="Generate Campaign Plan" style="animation: pulse-glow 2s infinite; padding: 0.85rem 2rem;">
+                                    <div class="textarea-actions" style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 1rem;">
+                                        <button type="button" class="btn-mic premium-voice-btn" id="micBtn" onclick="toggleVoiceRecording()" title="Dictate Voice Prompt" aria-label="Toggle Voice Dictation" style="width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 0.75rem; background: rgba(251, 145, 41, 0.1); border: 1px solid rgba(251, 145, 41, 0.4); border-radius: 12px; color: #fff; font-weight: 600; font-size: 1rem; transition: all 0.3s ease;">
+                                            <span style="font-size: 1.25rem;">🎤</span> <span id="voiceStatus">Tap to Speak</span>
+                                        </button>
+                                        <button type="button" class="btn-submit" id="submitBtn" onclick="this.innerHTML='<span class=\'spinner\'></span> Generating...'; submitCampaignPrompt()" aria-label="Generate Campaign Plan" style="animation: pulse-glow 2s infinite; padding: 0.85rem 2rem; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 50px;">
                                             <span>Generate Campaign Plan</span>
                                             <div class="spinner" id="submitSpinner"></div>
                                         </button>

@@ -103,7 +103,7 @@
     function initSpeechRecognition() {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
-            document.getElementById('voiceStatus').innerText = "Speech API not supported in browser";
+            document.getElementById('voiceStatus').innerText = "Not Supported";
             document.getElementById('micBtn').style.opacity = '0.5';
             return;
         }
@@ -140,7 +140,12 @@
 
     function toggleVoiceRecording() {
         if (!speechRecognition) {
-            NB_Notifications.show("Speech recognition is not supported on this browser device.", "error");
+            const promptBox = document.getElementById('promptInput');
+            if (promptBox) {
+                promptBox.value = "";
+                promptBox.placeholder = "Voice input is not supported on this browser. You can continue by typing your request below.";
+                promptBox.focus();
+            }
             return;
         }
         if (isRecording) {
@@ -157,7 +162,7 @@
     function stopVoiceRecording() {
         isRecording = false;
         document.getElementById('micBtn').classList.remove('recording');
-        document.getElementById('voiceStatus').innerText = "Click mic to speak";
+        document.getElementById('voiceStatus').innerText = "Tap to Speak";
     }
 
     // Submit User Prompt to POST /api/v1/campaign/prompt

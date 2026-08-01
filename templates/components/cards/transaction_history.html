@@ -179,6 +179,37 @@
         opacity: 0.4;
         cursor: not-allowed;
     }
+
+    @media (max-width: 768px) {
+        .nb-th-table thead { display: none; }
+        .nb-th-table, .nb-th-table tbody, .nb-th-table tr, .nb-th-table td { display: block; width: 100%; }
+        .nb-th-table tr { 
+            margin-bottom: 1rem; 
+            background: rgba(255, 255, 255, 0.02); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            border-radius: 12px; 
+            padding: 1rem;
+        }
+        .nb-th-table td { 
+            text-align: right; 
+            padding: 0.5rem 0; 
+            position: relative; 
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nb-th-table td:last-child { border-bottom: none; }
+        .nb-th-table td::before { 
+            content: attr(data-label); 
+            color: var(--text-muted); 
+            font-size: 0.85rem; 
+            text-transform: uppercase; 
+            font-weight: 600; 
+        }
+        .nb-th-empty { text-align: center !important; justify-content: center !important; display: block; }
+        .nb-th-empty::before { content: none !important; }
+    }
 </style>
 
 <div class="nb-th-container" id="transactionHistorySection">
@@ -261,11 +292,11 @@
                     
                     html += `
                         <tr>
-                            <td>${formattedDate}</td>
-                            <td style="font-family: monospace; color: var(--accent-orange);">${txn.transaction_id}</td>
-                            <td>${typeText}</td>
-                            <td>${amountDisp}</td>
-                            <td><span class="nb-badge ${badgeClass}">${badgeText}</span></td>
+                            <td data-label="Date">${formattedDate}</td>
+                            <td data-label="Reference" style="font-family: monospace; color: var(--accent-orange);">${txn.transaction_id}</td>
+                            <td data-label="Type">${typeText}</td>
+                            <td data-label="Amount">${amountDisp}</td>
+                            <td data-label="Status"><span class="nb-badge ${badgeClass}">${badgeText}</span></td>
                         </tr>
                     `;
                 });
