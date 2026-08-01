@@ -1,43 +1,52 @@
 <!-- Results Display Section -->
-<section class="results-section" id="resultsSection">
-    <div class="result-card">
-        <div class="result-header">
-            <div class="result-title">🚀 Auto-Configured Campaign Plan</div>
-            <span class="hero-badge" id="planLangBadge">Language: English</span>
+<section class="results-section" id="resultsSection" style="margin-top: 1rem; display: none;">
+    <div class="result-card" style="background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 2rem;">
+        <div class="result-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+            <div class="result-title" style="font-size: 1.25rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 1.5rem;">🤖</span> Auto-Configured Campaign Plan
+            </div>
+            <span class="hero-badge" id="planLangBadge" style="background: rgba(251, 145, 41, 0.1); border: 1px solid rgba(251, 145, 41, 0.3);">Language: English</span>
         </div>
 
-        <div class="plan-grid">
+        <div class="plan-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
             <div class="plan-stat">
-                <span class="stat-label">Service Type</span>
-                <span class="stat-value highlight" id="resServiceType">-</span>
+                <span class="stat-label" style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">📦 Service Type</span>
+                <span class="stat-value highlight" id="resServiceType" style="color: #fff; font-size: 1.05rem; font-weight: 500;">-</span>
             </div>
             <div class="plan-stat">
-                <span class="stat-label">Quantity</span>
-                <span class="stat-value" id="resQuantity">-</span>
+                <span class="stat-label" style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">📊 Quantity</span>
+                <span class="stat-value" id="resQuantity" style="color: #fff; font-size: 1.05rem; font-weight: 500;">-</span>
             </div>
             <div class="plan-stat">
-                <span class="stat-label">Delivery Rate (Safe)</span>
-                <span class="stat-value" id="resDeliveryRate">- units/hr</span>
+                <span class="stat-label" style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">⚡ Delivery Rate (Safe)</span>
+                <span class="stat-value" id="resDeliveryRate" style="color: #fff; font-size: 1.05rem; font-weight: 500;">- units/hr</span>
             </div>
             <div class="plan-stat">
-                <span class="stat-label">Recommended Provider</span>
-                <span class="stat-value highlight" id="resProvider">-</span>
+                <span class="stat-label" style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">🏢 Recommended Provider</span>
+                <span class="stat-value highlight" id="resProvider" style="color: var(--accent-orange); font-size: 1.05rem; font-weight: 600;">-</span>
             </div>
         </div>
 
-        <div class="plan-stat" style="margin-bottom: 1.5rem;">
-            <span class="stat-label">Target URL</span>
-            <span class="stat-value" id="resTargetUrl" style="font-size: 0.95rem; word-break: break-all;">-</span>
+        <div class="plan-stat" style="margin-bottom: 2rem; background: rgba(255, 255, 255, 0.03); padding: 1rem; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, 0.1);">
+            <span class="stat-label" style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.25rem;">🎯 Target URL</span>
+            <span class="stat-value" id="resTargetUrl" style="color: #60A5FA; font-size: 0.95rem; word-break: break-all;">-</span>
         </div>
 
-        <div class="financial-summary">
-            <div class="fin-text">
-                <h4>✅ Verified Sufficient Funds</h4>
-                <p id="resCostBreakdown">Cost: $0.00 USD (₦0.00 NGN) at FX Rate 1,500 NGN/USD</p>
+        <div class="financial-summary" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 16px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="fin-text" style="display: flex; flex-direction: column; gap: 0.5rem; text-align: center;">
+                <h4 style="color: #10B981; font-size: 1.15rem; font-weight: 700; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <span style="font-size: 1.25rem;">✅</span> Verified Sufficient Funds
+                </h4>
+                <p id="resCostBreakdown" style="color: var(--text-secondary); font-size: 0.95rem; margin: 0;">Cost: $0.00 USD (₦0.00 NGN) at FX Rate 1,500 NGN/USD</p>
             </div>
-            <button type="button" class="btn-fund" onclick="NB_Notifications.show('Order Dispatched to Category A Wholesaler!', 'success', 'Order Placed')">
-                Dispatch Order Now →
-            </button>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; align-items: center;">
+                <button type="button" class="btn-fund" onclick="this.innerHTML='<span class=\'spinner\'></span> Dispatching...'; NB_Notifications.show('Order Dispatched to Category A Wholesaler!', 'success', 'Order Placed')" style="padding: 1rem 2.5rem; font-size: 1rem; box-shadow: 0 4px 15px rgba(251, 145, 41, 0.3);">
+                    🔒 Confirm & Dispatch Campaign →
+                </button>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-align: center; display: flex; align-items: center; gap: 0.3rem;">
+                    🛡️ Instant delivery guaranteed. Deducted securely from your wallet.
+                </span>
+            </div>
         </div>
     </div>
 </section>
