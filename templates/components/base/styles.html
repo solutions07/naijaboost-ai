@@ -861,7 +861,7 @@
         color: #fff;
         cursor: pointer;
         white-space: nowrap;
-        min-height: 44px; /* Touch optimization */
+        min-height: 48px; /* Touch optimization */
         display: flex;
         align-items: center;
         justify-content: center;
@@ -904,7 +904,7 @@
         border-top: 1px solid rgba(255,255,255,0.05);
     }
     .textarea-actions .btn-submit {
-        min-height: 44px; /* Touch optimization */
+        min-height: 48px; /* Touch optimization */
         padding: 0.85rem 2rem;
     }
 
@@ -940,6 +940,13 @@
         }
         .dashboard-hero-card {
             padding: 1.5rem;
+        }
+        .hero-actions {
+            flex-direction: column !important;
+            width: 100%;
+        }
+        .hero-actions button {
+            width: 100%;
         }
         .quick-actions-grid {
             grid-template-columns: 1fr;
