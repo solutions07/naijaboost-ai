@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableMapping
 from typing import Any, Optional, cast
 
-from .base import BaseSMMClient
+from .base import BasePALClient
 
 
-class OwletClient(BaseSMMClient):
+class OwletClient(BasePALClient):
     """Client responsible for interacting with The Owlet SMM API."""
 
     DEFAULT_ENDPOINT: str = "api/v2"

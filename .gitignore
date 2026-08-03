@@ -36,3 +36,15 @@ cloud-sql-proxy
 # Ruff / mypy caches
 .ruff_cache/
 .mypy_cache/
+
+# Scratch, Temporary, and Forensic Files
+.test_env
+forensic_results.json
+scratch_*.py
+clean_*.js
+test_*.js
+test_*.py
+fix_*.py
+fetch_*.py
+forge_*.py
+services/smm_partners/migrate_providers.py

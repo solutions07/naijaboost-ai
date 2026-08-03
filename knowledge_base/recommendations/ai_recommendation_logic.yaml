@@ -1,0 +1,37 @@
+# NAIJABOOST AI - RECOMMENDATION LOGIC
+
+version: "1.0"
+recommendation_trees:
+  music_promotion:
+    goal_matcher: "increase streams"
+    primary_platform: "Spotify"
+    secondary_platforms: ["Apple Music", "Audiomack"]
+    strategy_phases:
+      phase_1:
+        description: "Algorithmic Triggering via Targeted Saves"
+        recommended_service_id: "spotify_premium_saves"
+        budget_allocation_pct: 40
+      phase_2:
+        description: "Volume Injection via High Retention Streams"
+        recommended_service_id: "spotify_high_retention_streams"
+        budget_allocation_pct: 60
+    upsell_opportunity:
+      trigger: "budget > 50000"
+      recommendation: "Bundle with TikTok influencer sound promotion."
+
+  social_media_growth:
+    goal_matcher: "build authority"
+    primary_platform: "Instagram"
+    secondary_platforms: ["Twitter", "TikTok"]
+    strategy_phases:
+      phase_1:
+        description: "Base Authority Establishment (Followers)"
+        recommended_service_id: "ig_hq_followers_guaranteed"
+        budget_allocation_pct: 70
+      phase_2:
+        description: "Engagement Matching (Likes & Saves)"
+        recommended_service_id: "ig_power_likes_saves"
+        budget_allocation_pct: 30
+    upsell_opportunity:
+      trigger: "goal == 'sales'"
+      recommendation: "Ensure bio link is optimized and run a targeted profile visit campaign."

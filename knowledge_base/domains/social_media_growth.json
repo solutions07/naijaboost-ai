@@ -1,0 +1,28 @@
+[
+  {
+    "id": "kobj_sm_001",
+    "title": "Instagram Authority Building",
+    "domain": "social_media",
+    "intent": "action.recommend",
+    "keywords": ["instagram", "followers", "authority", "trust", "brand"],
+    "recommended_response": "To build brand authority on Instagram, raw follower count is only step one. You must balance followers with engagement. We recommend our Guaranteed HQ Followers package combined with Power Likes on your most recent 6 posts to ensure your profile passes the 'eye test' of potential customers.",
+    "suggested_follow_up": [
+      "What is your current follower count?",
+      "Shall I build a custom package for you?"
+    ],
+    "related_topics": ["kobj_sm_002", "kobj_business_001"]
+  },
+  {
+    "id": "kobj_sm_002",
+    "title": "TikTok Viral Velocity",
+    "domain": "social_media",
+    "intent": "action.recommend",
+    "keywords": ["tiktok", "views", "viral", "fyp"],
+    "recommended_response": "Hitting the TikTok FYP requires high initial watch time and share velocity. We recommend scheduling 10,000 High Retention Views and 500 Shares immediately after posting to simulate viral momentum.",
+    "suggested_follow_up": [
+      "Do you have a video ready to post?",
+      "Would you like to fund your wallet to prepare?"
+    ],
+    "related_topics": ["kobj_sm_001"]
+  }
+]

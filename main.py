@@ -70,13 +70,14 @@ async def add_security_headers(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "geolocation=(), microphone=()"
+    response.headers["Permissions-Policy"] = "geolocation=()"
     return response
 
 orchestrator = DualBrainOrchestrator()
 wallet_engine = WalletEngine()
 paystack_gateway = PaystackGateway()
 templates = Jinja2Templates(directory="templates")
+ACTIVE_SESSIONS = {}  # In-memory store for conversational state
 
 def get_db_url() -> str:
     """Resolve the PostgreSQL DATABASE_URL."""
@@ -891,19 +892,23 @@ def get_provider_balance(request: Request, provider_id: str = "mtp", current_use
 @app.post("/api/v1/campaign/prompt")
 def create_campaign_from_prompt(request: Request, payload: CampaignPromptRequest, current_user: dict = Depends(get_current_user))-> Any:
     """
-    Route incoming prompt through DualBrainOrchestrator, look up active provider
-    in provider_routes, verify user wallet balance against calculated campaign cost,
-    and return structured confirmation (or 402 Payment Required if funds are low).
+    Route incoming prompt through DualBrainOrchestrator with conversational memory.
+    If 'needs_info', return question. If 'complete', verify user wallet balance and return plan.
     """
     if not payload.prompt or not payload.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt must not be empty.")
 
     active_providers = lookup_active_providers()
+    
+    # Retrieve or init conversation memory
+    memory_state = ACTIVE_SESSIONS.get(payload.user_id, {})
+    
     try:
-        plan: ParsedServicePlan = orchestrator.process_prompt(
+        brain_response = orchestrator.process_prompt(
             prompt=payload.prompt,
             language=payload.language,
             available_providers=active_providers,
+            memory_state=memory_state
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -911,14 +916,32 @@ def create_campaign_from_prompt(request: Request, payload: CampaignPromptRequest
         logger.exception("Error processing prompt through DualBrainOrchestrator")
         raise HTTPException(status_code=500, detail="Internal server error while processing campaign prompt.")
 
-    # 1. Expert Routing: Find the best-in-class provider for the requested service
+    # Update memory with extracted info
+    if "extracted_data" in brain_response:
+        memory_state.update(brain_response["extracted_data"])
+    ACTIVE_SESSIONS[payload.user_id] = memory_state
+
+    # 1. Early Return if AI needs more info
+    if brain_response.get("status") == "needs_info":
+        return {
+            "status": "needs_info",
+            "reply": brain_response.get("reply", "Can you provide more details?"),
+            "data": {"user_id": payload.user_id, "memory_state": memory_state}
+        }
+
+    # 2. Proceed with Plan Execution if 'complete'
+    plan: ParsedServicePlan = brain_response.get("plan")
+    if not plan:
+        raise HTTPException(status_code=500, detail="AI Brain returned complete but no plan was generated.")
+
+    # Expert Routing: Find the best-in-class provider for the requested service
     best_provider_id = routing_engine.get_best_provider_for_service(plan.service_type)
     plan.recommended_provider = best_provider_id
     
-    # 2. Local Pricing: Calculate wholesale cost using the local catalog
+    # Local Pricing: Calculate wholesale cost using the local catalog
     cost_data = routing_engine.calculate_cost_and_get_service_id(best_provider_id, plan.service_type, plan.quantity)
     cost_usd = cost_data.get("cost_usd", 0.01)
-    plan.service_id = cost_data.get("service_id", "0") # Add this dynamically
+    plan.service_id = cost_data.get("service_id", "0")
     
     provider_details = lookup_provider_route(best_provider_id)
     if not provider_details and active_providers:
@@ -930,7 +953,7 @@ def create_campaign_from_prompt(request: Request, payload: CampaignPromptRequest
     wallet = wallet_engine.get_wallet_balance(payload.user_id)
     current_balance_ngn = wallet.get("balance_ngn", 0.0)
 
-    # If wallet balance is less than required cost (with 1e-4 tolerance for float precision)
+    # If wallet balance is less than required cost
     if current_balance_ngn < (required_ngn - 1e-4):
         deficit_ngn = round(required_ngn - current_balance_ngn, 2)
         logger.warning(
@@ -960,8 +983,12 @@ def create_campaign_from_prompt(request: Request, payload: CampaignPromptRequest
             },
         )
 
+    # Clear memory after successful campaign generation so the next session starts fresh
+    ACTIVE_SESSIONS[payload.user_id] = {}
+
     return {
         "status": "success",
+        "reply": brain_response.get("reply", "Your campaign is ready."),
         "message": "Auto-configured campaign plan generated and verified successfully.",
         "data": {
             "user_id": payload.user_id,

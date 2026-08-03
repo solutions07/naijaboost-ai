@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableMapping
 from typing import Any, Optional, cast
 
-from .base import BaseSMMClient
+from .base import BasePALClient
 
 
-class SMMMainClient(BaseSMMClient):
+class SMMMainClient(BasePALClient):
     """Client responsible for interacting with the SMMMain SMM API v2."""
 
     DEFAULT_TIMEOUT: float = 30.0

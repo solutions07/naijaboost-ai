@@ -1,9 +1,8 @@
 """Core abstractions for NaijaBoost AI SMM partner integrations.
 
-This module defines the foundational contract that every SMM partner client must
-respect. Concrete implementations for panels such as YoYoMedia and GodSMM will
-extend :class:`BaseSMMClient`, customizing request payloads, authentication and
-response normalisation as required.
+This module defines the foundational BasePALClient that all SMM partners 
+inherit from. It implements the Enterprise PAL ProviderInterface, ensuring
+unified behavior, normalized responses, normalized errors, and circuit breaking.
 """
 
 from __future__ import annotations
@@ -13,7 +12,7 @@ import logging
 import random
 import time
 import uuid
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Mapping, MutableMapping
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, cast
@@ -21,66 +20,23 @@ from typing import Any, Dict, Optional, cast
 import requests
 from requests import Response, Session
 
+from services.pal.interface import ProviderInterface
+from services.pal.models import (
+    ProviderCapability,
+    NormalizedOrderRequest,
+    NormalizedOrderResponse,
+    NormalizedStatusResponse,
+)
+from services.pal.exceptions import (
+    StandardizedProviderError,
+    ProviderAuthenticationError,
+    ProviderInsufficientFundsError,
+    ProviderValidationError,
+    ProviderNetworkError,
+    ProviderRateLimitError,
+)
+
 logger = logging.getLogger(__name__)
-
-
-class SMMServiceError(Exception):
-    """Represents an error returned by an SMM partner service.
-
-    Parameters
-    ----------
-    message:
-        High-level description of the failure.
-    response:
-        The raw :class:`requests.Response` object returned by the partner.
-        Optional because some errors can occur before an HTTP response exists
-        (for example, connectivity issues).
-    payload:
-        Parsed representation of the partner's response body or error payload.
-    """
-
-    def __init__(self, message: str, *, response: Optional[Response] = None, payload: Any = None) -> None:
-        super().__init__(message)
-        self.message = message
-        self.response = response
-        self.payload = payload if payload is not None else self._safe_extract_payload(response)
-        self.status_code = response.status_code if response is not None else None
-
-    @staticmethod
-    def _safe_extract_payload(response: Optional[Response]) -> Any:
-        if response is None:
-            return None
-        try:
-            return response.json()
-        except ValueError:
-            return response.text
-
-    def __str__(self) -> str:  # pragma: no cover - defensive formatting
-        response_info = f" status={self.status_code}" if self.status_code is not None else ""
-        payload_preview = ""
-        if self.payload is not None:
-            try:
-                payload_preview = f" payload={json.dumps(self.payload)[:200]}"
-            except TypeError:
-                payload_preview = f" payload={str(self.payload)[:200]}"
-        return f"{self.message}{response_info}{payload_preview}"
-
-
-class ServiceUnavailableError(SMMServiceError):
-    """Raised when the circuit breaker blocks requests due to partner instability."""
-
-
-class InsufficientFundsError(SMMServiceError):
-    """Raised when a partner indicates the account balance is too low for a request."""
-
-
-class OrderRejectedError(SMMServiceError):
-    """Raised when a partner rejects an order for business-rule reasons."""
-
-
-class InvalidServiceError(SMMServiceError):
-    """Raised when the requested service_id is not valid on the partner."""
-
 
 @dataclass
 class _CircuitState:
@@ -89,10 +45,11 @@ class _CircuitState:
     opened_at: Optional[float] = None
 
 
-class BaseSMMClient(ABC):
-    """Abstract base class for all SMM partner API clients."""
+class BasePALClient(ProviderInterface):
+    """Abstract base class for all SMM partner API clients integrating with PAL."""
 
-    def __init__(self, *, base_url: str, api_key: str, session: Optional[Session] = None) -> None:
+    def __init__(self, *, provider_name: Optional[str] = None, base_url: str, api_key: str, session: Optional[Session] = None) -> None:
+        self.provider_name = provider_name or self.__class__.__name__.replace("Client", "").lower()
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.session = session or self._build_session()
@@ -128,63 +85,166 @@ class BaseSMMClient(ABC):
         return session
 
     # ------------------------------------------------------------------
-    # Abstract operations every partner must implement
+    # PAL Interface Implementation
     # ------------------------------------------------------------------
-    def submit_order(self, *, service_id: str, quantity: int, **kwargs: Any) -> Mapping[str, Any]:
-        """Create an order while applying idempotency safeguards."""
-
-        self._validate_order_inputs(service_id=service_id, quantity=quantity, extra=kwargs)
-
-        request_id = str(uuid.uuid4())
-        logger.info(
-            "Submitting order to partner",
-            extra={"service_id": service_id, "quantity": quantity, "request_id": request_id},
+    def get_capabilities(self) -> ProviderCapability:
+        """Returns standard metadata capabilities for the provider."""
+        return ProviderCapability(
+            provider_name=self.provider_name,
+            supported_services=["*"],
+            supported_operations=["submit", "status", "balance", "services"],
+            maximum_order_size=100000,
+            minimum_order_size=10,
+            rate_limits_per_minute=60,
+            supports_webhooks=False,
+            supports_batch=False,
+            estimated_processing_time_ms=5000,
+            maintenance_status=False
         )
-        raw_headers = kwargs.pop("headers", None)
-        headers: MutableMapping[str, str] | None
-        if raw_headers is None:
-            headers = {"Idempotency-Key": request_id}
-        elif isinstance(raw_headers, MutableMapping):
-            headers = cast(MutableMapping[str, str], raw_headers)
-            headers.setdefault("Idempotency-Key", request_id)
-        else:
-            logger.debug(
-                "Headers not mutable mapping; skipping Idempotency-Key injection",
-                extra={"type": type(raw_headers).__name__},
-            )
-            headers = None
 
-        response = self.create_order(service_id=service_id, quantity=quantity, headers=headers, **kwargs)
-        logger.info("Order submission completed", extra={"request_id": request_id})
-        return response
+    def submit_order(self, request: NormalizedOrderRequest) -> NormalizedOrderResponse:
+        """Implements the PAL interface to submit an order."""
+        if not request.service_id or request.quantity <= 0:
+            raise ProviderValidationError(f"Invalid inputs for {self.provider_name}", self.provider_name)
+            
+        logger.info(
+            f"Submitting order to {self.provider_name}",
+            extra={"service_id": request.service_id, "quantity": request.quantity, "idempotency_key": request.idempotency_key}
+        )
+        
+        headers: Dict[str, str] = {"Idempotency-Key": request.idempotency_key}
+        if "headers" in request.additional_params:
+            headers.update(request.additional_params.pop("headers"))
+            
+        raw_response = self.create_order(
+            service_id=request.service_id,
+            quantity=request.quantity,
+            link=request.target_url,
+            headers=headers,
+            **request.additional_params
+        )
+        return self.normalize_response(raw_response)
 
     @abstractmethod
     def create_order(self, *, service_id: str, quantity: int, **kwargs: Any) -> Mapping[str, Any]:
-        """Create an order on the partner service."""
+        """Vendor-specific implementation to create an order."""
+
+    def get_order_status(self, provider_order_id: str) -> NormalizedStatusResponse:
+        """Implements the PAL interface to get order status."""
+        raw = self.check_status(provider_order_id)
+        
+        status = str(raw.get("status", "unknown")).lower()
+        remains = int(raw.get("remains", 0))
+        start_count = int(raw.get("start_count", 0))
+        
+        return NormalizedStatusResponse(
+            provider_order_id=provider_order_id,
+            status=status,
+            remains=remains,
+            start_count=start_count,
+            raw_response=dict(raw)
+        )
 
     @abstractmethod
-    def get_status(self, order_id: str) -> Mapping[str, Any]:
-        """Retrieve the status of an existing order."""
+    def check_status(self, order_id: str) -> Mapping[str, Any]:
+        """Vendor-specific implementation to check order status."""
+
+    def cancel_order(self, provider_order_id: str) -> bool:
+        """Default fallback since most PerfectPanel clones don't natively support cancelling via API."""
+        return False
+
+    def health_check(self) -> bool:
+        """Checks if the provider is healthy by reading balance."""
+        if self._health_check_in_progress:
+            return True
+        self._health_check_in_progress = True
+        try:
+            self.get_balance()
+            return True
+        except StandardizedProviderError:
+            return False
+        finally:
+            self._health_check_in_progress = False
 
     @abstractmethod
-    def get_services(self) -> Mapping[str, Any]:
-        """Fetch the catalogue of services offered by the partner."""
+    def get_balance(self) -> float:
+        """Vendor-specific implementation to read balance. Must return a float."""
+        
+    def retry_failed_request(self, original_request: NormalizedOrderRequest, failed_audit_id: str) -> NormalizedOrderResponse:
+        """Idempotent retry handler."""
+        return self.submit_order(original_request)
 
-    @abstractmethod
-    def get_balance(self) -> Mapping[str, Any]:
-        """Return the current account balance for the partner integration."""
+    def normalize_response(self, raw_response: Dict[str, Any]) -> NormalizedOrderResponse:
+        provider_order_id = str(raw_response.get("order", raw_response.get("id", "")))
+        return NormalizedOrderResponse(
+            provider_order_id=provider_order_id,
+            status="accepted" if provider_order_id else "unknown",
+            cost_deducted=float(raw_response.get("charge", raw_response.get("price", 0.0))),
+            raw_response=raw_response
+        )
+
+    def normalize_error(self, raw_error: Dict[str, Any]) -> StandardizedProviderError:
+        """Translate vendor-specific errors into standard PAL exceptions."""
+        status = str(raw_error.get("status", "")).lower()
+        error_code = str(raw_error.get("error_code", raw_error.get("code", ""))).lower()
+        message = str(raw_error.get("error", raw_error.get("message", "")))
+
+        diagnostic = message or status or error_code or "Unknown partner error"
+        lower_msg = diagnostic.lower()
+        
+        if "insufficient" in lower_msg or "not enough funds" in lower_msg or error_code == "insufficient_funds":
+            return ProviderInsufficientFundsError("Insufficient funds", self.provider_name, raw_error)
+            
+        if "reject" in lower_msg or error_code in {"order_rejected", "order_failed"}:
+            return ProviderValidationError("Order rejected", self.provider_name, raw_error)
+            
+        if "invalid service" in lower_msg or "service not found" in lower_msg or error_code in {"invalid_service", "service_not_found"}:
+            return ProviderValidationError("Invalid service", self.provider_name, raw_error)
+
+        if "auth" in lower_msg or "invalid key" in lower_msg or error_code == "incorrect_key":
+            return ProviderAuthenticationError("Authentication failed", self.provider_name, raw_error)
+            
+        return StandardizedProviderError("Provider error", self.provider_name, raw_error)
+
+    def normalize_webhook(self, raw_payload: Dict[str, Any]) -> Any:
+        """
+        Base implementation for JAP/PerfectPanel webhooks.
+        Translates raw webhook payload to EnterpriseEvent.
+        """
+        from services.eeg.models import EnterpriseEvent
+        from services.eeg.security import EEGSecurityInterceptor
+        
+        status = str(raw_payload.get('status', 'unknown')).lower()
+        provider_event_id = str(raw_payload.get('id', ''))
+        
+        # Determine event type
+        event_type = f"order_{status}"
+        if status == 'partial':
+            event_type = 'partial_completion'
+            
+        # Determine idempotency key
+        idempotency_key = EEGSecurityInterceptor.generate_idempotency_key(
+            self.provider_name, provider_event_id, raw_payload
+        )
+        
+        return EnterpriseEvent(
+            event_id=idempotency_key,
+            provider=self.provider_name,
+            event_type=event_type,
+            provider_event_id=provider_event_id,
+            order_id=str(raw_payload.get('order', '')),
+            status=status,
+            payload=raw_payload,
+            normalized_data={
+                "remains": int(raw_payload.get("remains", 0)),
+                "charge": float(raw_payload.get("charge", 0.0)),
+                "start_count": int(raw_payload.get("start_count", 0)),
+            },
+            idempotency_key=idempotency_key
+        )
 
     # ------------------------------------------------------------------
-    # Input validation hook (subclasses may extend)
-    # ------------------------------------------------------------------
-    def _validate_order_inputs(self, *, service_id: str, quantity: int, extra: Mapping[str, Any]) -> None:
-        if not service_id:
-            raise ValueError("service_id must be provided")
-        if quantity <= 0:
-            raise ValueError("quantity must be greater than zero")
-
-    # ------------------------------------------------------------------
-    # Shared request helper
+    # Shared request helper (Handles retries, circuit breaker, logging)
     # ------------------------------------------------------------------
     def _request(
         self,
@@ -198,18 +258,11 @@ class BaseSMMClient(ABC):
         timeout: float = 30.0,
         circuit_check: bool = True,
     ) -> Any:
-        """Send an HTTP request to the partner API and return the parsed payload.
-
-        Concrete clients should call this helper to benefit from consistent
-        authentication, error handling, and logging. The method returns the
-        parsed JSON payload when available, falling back to text content.
-        """
-
         attempt = 0
         url = f"{self.base_url}/{endpoint.lstrip('/')}".rstrip("/") if endpoint else self.base_url
 
         if json_payload is not None and data_payload is not None:
-            raise ValueError("Provide either json_payload or data_payload, not both.")
+            raise ProviderValidationError("Provide either json_payload or data_payload, not both.", self.provider_name)
 
         while True:
             if circuit_check and not self._health_check_in_progress:
@@ -221,18 +274,6 @@ class BaseSMMClient(ABC):
             elif json_payload is not None:
                 request_headers["Content-Type"] = "application/json"
 
-            logger.debug(
-                "Dispatching partner request",
-                extra={
-                    "method": method,
-                    "url": url,
-                    "params": params,
-                    "json_payload": json_payload,
-                    "data_payload": data_payload,
-                    "attempt": attempt + 1,
-                },
-            )
-
             try:
                 response = self.session.request(
                     method=method.upper(),
@@ -243,63 +284,48 @@ class BaseSMMClient(ABC):
                     headers=request_headers,
                     timeout=timeout,
                 )
-            except requests.RequestException as exc:  # pragma: no cover - network failure path
-                logger.exception("Transport layer error when calling partner API")
-                # Catastrophic: immediate open on connection errors
+            except requests.RequestException as exc:
+                logger.exception("Transport layer error")
                 if isinstance(exc, requests.ConnectionError):
                     self._open_circuit()
-                    raise ServiceUnavailableError("Connection error; circuit opened", payload=str(exc)) from exc
-                # Other transport errors treated as transient
+                    raise ProviderNetworkError("Connection error; circuit opened", self.provider_name, {"error": str(exc)}) from exc
                 self._record_failure()
                 if attempt < self._max_retries:
                     attempt += 1
                     self._sleep_with_backoff(attempt)
                     continue
-                raise ServiceUnavailableError("Transport error while communicating with partner", payload=str(exc)) from exc
+                raise ProviderNetworkError("Transport error", self.provider_name, {"error": str(exc)}) from exc
+
+            if response.status_code == 429:
+                self._record_failure()
+                if attempt < self._max_retries:
+                    attempt += 1
+                    self._sleep_with_backoff(attempt)
+                    continue
+                raise ProviderRateLimitError("Rate limit exceeded", self.provider_name)
 
             if response.status_code in {502, 503}:
-                # Catastrophic: open circuit immediately
-                logger.warning(
-                    "Partner catastrophic error",
-                    extra={"status_code": response.status_code, "text": response.text[:200]},
-                )
                 self._open_circuit()
-                raise ServiceUnavailableError("Partner returned a catastrophic error", response=response)
+                raise ProviderNetworkError("Catastrophic provider error", self.provider_name, {"status": response.status_code, "text": response.text[:200]})
 
             if response.status_code in {500, 504}:
-                logger.warning(
-                    "Partner transient 5xx response",
-                    extra={"status_code": response.status_code, "text": response.text[:200]},
-                )
                 self._record_failure()
                 if attempt < self._max_retries:
                     attempt += 1
                     self._sleep_with_backoff(attempt)
                     continue
-                raise ServiceUnavailableError("Partner API returned repeated 5xx responses", response=response)
-
-            if 400 <= response.status_code < 500:
-                payload = self._parse_response(response)
-                logger.warning(
-                    "Partner client-side error",
-                    extra={"status_code": response.status_code, "payload": payload},
-                )
-                try:
-                    self._translate_partner_errors(payload, response)
-                except SMMServiceError as exc:
-                    self._record_failure()
-                    raise exc
-                else:
-                    self._record_failure()
-                    raise SMMServiceError("Partner API returned a client error", response=response, payload=payload)
+                raise ProviderNetworkError("Repeated 5xx responses", self.provider_name, {"status": response.status_code})
 
             payload = self._parse_response(response)
-
-            try:
-                self._translate_partner_errors(payload, response)
-            except SMMServiceError as exc:
+            
+            if 400 <= response.status_code < 500:
                 self._record_failure()
-                raise exc
+                raise self.normalize_error(payload)
+
+            # Some providers return 200 OK but with error payload
+            if isinstance(payload, dict) and ("error" in payload or payload.get("status") in {"error", "fail"}):
+                self._record_failure()
+                raise self.normalize_error(payload)
 
             self._record_success()
             return payload
@@ -308,7 +334,7 @@ class BaseSMMClient(ABC):
         try:
             return response.json()
         except ValueError:
-            return response.text
+            return {"text": response.text}
 
     # ------------------------------------------------------------------
     # Resilience helpers
@@ -319,41 +345,24 @@ class BaseSMMClient(ABC):
 
         if self._circuit_state.state == "open":
             if self._circuit_state.opened_at is None:
-                raise ServiceUnavailableError("Circuit breaker open")
+                raise ProviderNetworkError("Circuit breaker open", self.provider_name)
             elapsed = time.time() - self._circuit_state.opened_at
             if elapsed < self._circuit_breaker_reset_timeout:
-                raise ServiceUnavailableError("Circuit breaker open; partner marked as unstable")
+                raise ProviderNetworkError("Circuit breaker open; partner unstable", self.provider_name)
 
-            logger.info("Circuit breaker half-open; performing synthetic balance check")
             self._circuit_state.state = "half-open"
-            try:
-                self._perform_health_check()
-            except SMMServiceError:
-                logger.warning("Health check failed; keeping circuit open")
+            if not self.health_check():
                 self._open_circuit()
-                raise ServiceUnavailableError("Partner health check failed; circuit remains open")
+                raise ProviderNetworkError("Partner health check failed; circuit remains open", self.provider_name)
             else:
-                logger.info("Health check passed; closing circuit")
                 self._close_circuit()
-
         elif self._circuit_state.state == "half-open":
-            # Allow a single request through; success/failure recorded later.
             return
-
-    def _perform_health_check(self) -> None:
-        if self._health_check_in_progress:
-            return
-        self._health_check_in_progress = True
-        try:
-            self.get_balance()
-        finally:
-            self._health_check_in_progress = False
 
     def _record_failure(self) -> None:
         if self._circuit_state.state == "half-open":
             self._open_circuit()
             return
-
         self._circuit_state.failure_count += 1
         if self._circuit_state.failure_count >= self._circuit_breaker_threshold:
             self._open_circuit()
@@ -376,81 +385,12 @@ class BaseSMMClient(ABC):
     def _sleep_with_backoff(self, attempt: int) -> None:
         capped = min(self._base_backoff * (2 ** (attempt - 1)), self._max_backoff)
         jitter = random.uniform(0, capped / 2)
-        sleep_for = min(capped + jitter, self._max_backoff)
-        logger.debug("Backing off before retry", extra={"sleep": sleep_for, "attempt": attempt})
-        time.sleep(sleep_for)
+        time.sleep(min(capped + jitter, self._max_backoff))
 
-    def _translate_partner_errors(self, payload: Any, response: Response) -> None:
-        if not isinstance(payload, Mapping):
-            return
-
-        payload_mapping = cast(Mapping[str, object], payload)
-
-        # Normalise potential fields across partner APIs.
-        status = str(payload_mapping.get("status", "")).lower()
-        error_code = str(payload_mapping.get("error_code", payload_mapping.get("code", ""))).lower()
-        message = str(payload_mapping.get("error", payload_mapping.get("message", "")))
-
-        if status in {"error", "failed", "failure"} or error_code or message:
-            diagnostic = message or status or error_code or "Unknown partner error"
-
-            lower_msg = diagnostic.lower()
-            if "insufficient" in lower_msg or "not enough funds" in lower_msg or error_code == "insufficient_funds":
-                raise InsufficientFundsError("Partner reported insufficient funds", response=response, payload=payload)
-
-            if "reject" in lower_msg or error_code in {"order_rejected", "order_failed"}:
-                raise OrderRejectedError("Partner rejected the order", response=response, payload=payload)
-
-            if "invalid service" in lower_msg or "service not found" in lower_msg or error_code in {"invalid_service", "service_not_found"}:
-                raise InvalidServiceError("Partner reported invalid service", response=response, payload=payload)
-
-            # Fallback to generic error
-            raise SMMServiceError("Partner returned an error payload", response=response, payload=payload)
-
-
-# ----------------------------------------------------------------------
-# Demonstration stub for rapid prototyping & testing
-# ----------------------------------------------------------------------
-class _StubSMMClient(BaseSMMClient):
-    """Simple concrete implementation used for contract testing examples."""
-
-    def create_order(self, *, service_id: str, quantity: int, **kwargs: Any) -> Mapping[str, Any]:
-        headers = kwargs.pop("headers", None)
-        return self._request(
-            "POST",
-            "/post",
-            json_payload={"service_id": service_id, "quantity": quantity, **kwargs},
-            headers=headers,
-        )
-
-    def get_status(self, order_id: str) -> Mapping[str, Any]:
-        return self._request("GET", "/status", params={"order_id": order_id})
-
-    def get_services(self) -> Mapping[str, Any]:
-        return self._request("GET", "/services")
-
-    def get_balance(self) -> Mapping[str, Any]:
-        return self._request("GET", "/balance")
-
-
-def _example_request_flow() -> None:  # pragma: no cover - illustrative helper
-    """Illustrates how integration tests can exercise the request helper.
-
-    The function is intentionally separated from runtime code so it can be
-    reused inside unit tests or Jupyter notebooks without side effects during
-    normal application execution.
-    """
-
-    # During prototyping we can leverage httpbin.org or mocked responses
-    # provided by Oracle 007 to simulate partner behaviour.
-    demo_client = _StubSMMClient(base_url="https://httpbin.org", api_key="demo-key")
-
-    # Example: create order prototype using httpbin's /post endpoint.
-    response = demo_client.submit_order(service_id="1234", quantity=500)
-
-    logger.info("Prototype response received", extra={"response": response})
-
-
-if __name__ == "__main__":  # pragma: no cover - manual smoke entry point
-    logging.basicConfig(level=logging.INFO)
-    _example_request_flow()
+# Legacy Aliases for Backward Compatibility with ProviderOrchestrator
+BaseSMMClient = BasePALClient
+SMMServiceError = StandardizedProviderError
+InsufficientFundsError = ProviderInsufficientFundsError
+OrderRejectedError = ProviderValidationError
+InvalidServiceError = ProviderValidationError
+ServiceUnavailableError = ProviderNetworkError

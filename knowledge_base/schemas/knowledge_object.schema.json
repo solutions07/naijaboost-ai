@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NaijaBoost AI Knowledge Object",
+  "description": "Standardized schema for all AI knowledge assets to ensure compatibility with LLMs, vector databases, and deterministic routing.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the knowledge object (e.g., kobj_music_001)."
+    },
+    "title": {
+      "type": "string",
+      "description": "Human-readable title of the knowledge asset."
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "music",
+        "social_media",
+        "business",
+        "personal_brand",
+        "wallet",
+        "payments",
+        "campaigns",
+        "platforms",
+        "policies"
+      ],
+      "description": "The macro-category this knowledge belongs to."
+    },
+    "intent": {
+      "type": "string",
+      "description": "The classified user intent that triggers this object (e.g., action.recommend)."
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Keywords for traditional search and lexical matching."
+    },
+    "recommended_response": {
+      "type": "string",
+      "description": "The highly optimized, conversion-focused response text."
+    },
+    "suggested_follow_up": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Suggested next steps or questions to keep the user engaged."
+    },
+    "related_topics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs of related knowledge objects for graph traversal."
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "domain",
+    "intent",
+    "recommended_response"
+  ],
+  "additionalProperties": false
+}

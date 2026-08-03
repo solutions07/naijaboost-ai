@@ -1,0 +1,38 @@
+{
+  "version": "1.0",
+  "router_logic": {
+    "query.pricing": {
+      "primary_domain": "business",
+      "fallback_domain": "platforms",
+      "routing_strategy": "vector_similarity",
+      "action": "retrieve_knowledge",
+      "required_context": ["user_budget", "target_platform"]
+    },
+    "query.status": {
+      "primary_domain": "campaign_tracking",
+      "fallback_domain": "wallet",
+      "routing_strategy": "api_lookup",
+      "action": "execute_tool",
+      "tool_name": "fetch_campaign_status"
+    },
+    "action.recommend": {
+      "primary_domain": "social_media",
+      "fallback_domain": "music",
+      "routing_strategy": "decision_tree",
+      "action": "generate_strategy",
+      "required_context": ["user_goal", "target_platform"]
+    },
+    "action.troubleshoot": {
+      "primary_domain": "policies",
+      "fallback_domain": "payments",
+      "routing_strategy": "escalation",
+      "action": "provide_resolution_or_escalate"
+    },
+    "informational.policy": {
+      "primary_domain": "policies",
+      "fallback_domain": "platforms",
+      "routing_strategy": "exact_match",
+      "action": "retrieve_knowledge"
+    }
+  }
+}

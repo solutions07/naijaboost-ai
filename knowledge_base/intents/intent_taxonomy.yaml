@@ -1,0 +1,39 @@
+# NAIJABOOST AI - INTENT TAXONOMY
+# This file structurally defines the expected intents for incoming user queries.
+
+version: "1.0"
+intents:
+  - id: "query.pricing"
+    description: "User is asking about the cost of services, budget requirements, or minimum deposits."
+    examples:
+      - "How much for 1k followers?"
+      - "What is the minimum deposit?"
+      - "Can I run a campaign with 500 Naira?"
+
+  - id: "query.status"
+    description: "User is asking about the state of their active campaign or wallet balance."
+    examples:
+      - "Where is my campaign?"
+      - "Did my followers deliver?"
+      - "Has my deposit reflected?"
+
+  - id: "action.recommend"
+    description: "User is asking for advice, strategy, or AI recommendations on how to grow."
+    examples:
+      - "How do I blow on TikTok?"
+      - "I need Apple Music streams, what's the best strategy?"
+      - "Recommend a good package for IG."
+
+  - id: "action.troubleshoot"
+    description: "User is experiencing an issue and requires technical or billing support."
+    examples:
+      - "My followers dropped."
+      - "My card was charged but no balance."
+      - "Error when dispatching campaign."
+
+  - id: "informational.policy"
+    description: "User is asking about guarantees, drop rates, speed, or terms of service."
+    examples:
+      - "Are these real followers?"
+      - "Do you offer a refill guarantee?"
+      - "How fast is delivery?"

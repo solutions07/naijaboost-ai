@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableMapping
 from typing import Any, Optional, cast
 
-from .base import BaseSMMClient
+from .base import BasePALClient
 
 
-class IndoSMMClient(BaseSMMClient):
+class IndoSMMClient(BasePALClient):
     """Client responsible for interacting with the IndoSMM SMM API v2 (Indonesian IDR / Rp panel)."""
 
     DEFAULT_TIMEOUT: float = 30.0

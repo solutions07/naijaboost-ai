@@ -1,0 +1,353 @@
+/* 
+======================================================================
+PHASE 2.4 - 2.6: ENTERPRISE COMPONENT LIBRARY STYLES
+======================================================================
+These reusable classes govern every component in the NaijaBoost AI platform.
+They inherit from the root variables defined in ai_dashboard_styles.html.
+*/
+
+/* ================== FOUNDATION COMPONENTS ================== */
+.ui-glass-card {
+    background: var(--glass-level1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    backdrop-filter: blur(12px);
+    transition: var(--transition-snappy);
+}
+.ui-glass-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+.ui-section-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+}
+.ui-divider {
+    height: 1px;
+    width: 100%;
+    background: var(--border-subtle);
+    margin: 1rem 0;
+}
+.ui-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.ui-status-success { background: rgba(16, 185, 129, 0.15); color: #10B981; }
+.ui-status-warning { background: rgba(245, 158, 11, 0.15); color: #F59E0B; }
+.ui-status-error { background: rgba(239, 68, 68, 0.15); color: #EF4444; }
+.ui-status-info { background: rgba(59, 130, 246, 0.15); color: #3B82F6; }
+
+.ui-icon-container {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--glass-level1);
+    color: var(--text-primary);
+}
+.ui-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent-orange);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: 700;
+}
+.ui-tag, .ui-chip {
+    padding: 0.35rem 0.85rem;
+    border-radius: 99px;
+    border: 1px solid var(--border-subtle);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    background: transparent;
+    cursor: pointer;
+    transition: var(--transition-snappy);
+}
+.ui-chip:hover, .ui-chip.active {
+    background: var(--accent-orange);
+    color: #fff;
+    border-color: var(--accent-orange);
+}
+
+/* BUTTON SYSTEM */
+.ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition-snappy);
+    border: none;
+    min-height: 48px; /* Touch target accessibility */
+}
+.ui-btn-primary {
+    background: var(--accent-orange);
+    color: #fff;
+}
+.ui-btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(251, 145, 41, 0.4);
+}
+.ui-btn-secondary {
+    background: var(--glass-level1);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+}
+.ui-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--text-secondary);
+}
+.ui-btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+}
+.ui-btn-ghost:hover {
+    background: var(--glass-level1);
+    color: var(--text-primary);
+}
+.ui-btn-danger {
+    background: transparent;
+    color: #EF4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.ui-btn-danger:hover {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+/* ================== CONVERSATION COMPONENTS ================== */
+.ui-msg-user {
+    background: var(--bg-secondary);
+    padding: 1rem 1.25rem;
+    border-radius: 16px 16px 4px 16px;
+    border: 1px solid var(--border-subtle);
+    max-width: 80%;
+    margin-left: auto;
+}
+.ui-msg-ai {
+    display: flex;
+    gap: 1rem;
+    max-width: 90%;
+}
+.ui-msg-typing {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    height: 24px;
+}
+.ui-msg-typing .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--text-secondary);
+    border-radius: 50%;
+    animation: typingBounce 1.4s infinite ease-in-out both;
+}
+.ui-msg-typing .dot:nth-child(1) { animation-delay: -0.32s; }
+.ui-msg-typing .dot:nth-child(2) { animation-delay: -0.16s; }
+@keyframes typingBounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}
+
+/* ================== PHASE 2.5: PROVIDER INTELLIGENCE UI ================== */
+.ui-card-ai-recommendation {
+    background: linear-gradient(145deg, rgba(28,32,45,0.9), rgba(15,18,26,0.95));
+    border: 1px solid var(--border-accent);
+    position: relative;
+    overflow: hidden;
+}
+.ui-card-ai-recommendation::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(251, 145, 41, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+.ai-recommendation-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+.ai-recommendation-header h4 { margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; }
+.ai-star-rating { color: var(--accent-orange); letter-spacing: 2px; }
+.ai-confidence-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.25rem;
+    background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px;
+}
+.ai-metric-col { display: flex; flex-direction: column; gap: 0.25rem; }
+.ai-metric-col span { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+.ai-metric-col strong { font-size: 1.25rem; font-family: var(--font-heading); color: #10B981; }
+.ai-reasoning { font-size: 0.9rem; color: var(--text-secondary); border-left: 2px solid var(--border-accent); padding-left: 1rem; margin: 1rem 0; font-style: italic; }
+
+.ui-card-budget-opt { border-left: 3px solid #3B82F6; }
+.budget-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.budget-opt-grid .highlight-box { background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 12px; padding: 1rem; }
+.budget-opt-grid .highlight-box.savings { background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2); }
+
+.ui-card-campaign-preview { display: flex; flex-direction: column; gap: 1rem; }
+.preview-summary { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); }
+.preview-details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.ui-smart-confirmation-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+/* ================== DOMAIN SPECIFIC CARDS (From 2.4) ================== */
+.ui-card-campaign { border-left: 4px solid var(--accent-orange); }
+.ui-card-campaign .card-header { display: flex; justify-content: space-between; margin-bottom: 1rem;}
+.ui-card-campaign .card-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.ui-progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin-top: 0.5rem; }
+.ui-progress-fill { height: 100%; background: var(--accent-orange); border-radius: 99px; transition: width 0.5s ease; }
+
+.ui-card-wallet { background: linear-gradient(135deg, rgba(15,18,26,0.9), rgba(251,145,41,0.05)); }
+.ui-card-wallet .balance { font-size: 2rem; font-family: var(--font-heading); font-weight: 800; color: #fff; margin: 0.5rem 0; }
+
+.ui-card-kpi { text-align: center; }
+.ui-card-kpi .kpi-value { font-size: 1.75rem; font-weight: 700; color: #fff; margin: 0.25rem 0; }
+.ui-card-kpi .kpi-trend.positive { color: #10B981; }
+.ui-card-kpi .kpi-trend.negative { color: #EF4444; }
+
+.ui-card-notification { display: flex; gap: 1rem; align-items: flex-start; }
+.ui-card-notification.success { border: 1px solid rgba(16,185,129,0.3); background: rgba(16,185,129,0.05); }
+.ui-card-notification.warning { border: 1px solid rgba(245,158,11,0.3); background: rgba(245,158,11,0.05); }
+.ui-card-notification.error { border: 1px solid rgba(239,68,68,0.3); background: rgba(239,68,68,0.05); }
+
+/* AI Recommendation Components */
+.ui-card-recommendation { background: linear-gradient(to right, rgba(255,255,255,0.02), rgba(251,145,41,0.05)); border: 1px solid var(--border-accent); }
+
+/* STATES */
+.ui-empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+.ui-skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.02) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+/* ================== PHASE 2.6: AI COMMERCE ENGINE UI ================== */
+
+/* Conversation Memory Indicators */
+.ui-memory-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed var(--border-subtle);
+    padding: 0.25rem 0.65rem;
+    border-radius: 99px;
+    margin-bottom: 0.5rem;
+}
+.ui-memory-indicator svg { opacity: 0.7; }
+
+/* Conversation Question Card (For AI asking structured questions) */
+.ui-card-question {
+    background: rgba(15,18,26,0.5);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-left: 4px solid #3B82F6;
+}
+
+/* Quantity Selection Card */
+.ui-quantity-selector {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgba(255,255,255,0.02);
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+}
+.ui-quantity-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--glass-level1);
+    border: 1px solid var(--border-subtle);
+    color: #fff;
+    cursor: pointer;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ui-quantity-input {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    width: 100px;
+}
+
+/* Campaign Launch Card */
+.ui-card-launch {
+    background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(15,18,26,0.9));
+    border: 1px solid rgba(16,185,129,0.3);
+    text-align: center;
+}
+.ui-launch-pulse {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(16,185,129,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem auto;
+    font-size: 1.5rem;
+    animation: pulse 2s infinite;
+}
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); } 70% { box-shadow: 0 0 0 15px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+
+/* Conversation Progress Timeline */
+.ui-progress-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem 0;
+}
+.ui-timeline-step {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.ui-step-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--glass-level1);
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+}
+.ui-timeline-step.completed .ui-step-icon { background: #10B981; color: #fff; border-color: #10B981; }
+.ui-timeline-step.active .ui-step-icon { background: var(--accent-orange); color: #fff; border-color: var(--accent-orange); box-shadow: 0 0 10px rgba(251,145,41,0.3); }
+.ui-step-label { color: var(--text-muted); font-size: 0.9rem; }
+.ui-timeline-step.active .ui-step-label { color: #fff; font-weight: 600; }
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .ui-card-campaign .card-stats { grid-template-columns: 1fr; gap: 0.5rem; }
+    .ai-confidence-metrics { grid-template-columns: 1fr; gap: 0.5rem; }
+    .budget-opt-grid { grid-template-columns: 1fr; }
+    .preview-details { grid-template-columns: 1fr; }
+    .ui-smart-confirmation-actions { flex-direction: column; }
+    .ui-btn { width: 100%; justify-content: center; }
+}

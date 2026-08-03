@@ -1,0 +1,28 @@
+[
+  {
+    "id": "kobj_music_001",
+    "title": "Spotify Algorithmic Triggering",
+    "domain": "music",
+    "intent": "action.recommend",
+    "keywords": ["spotify", "streams", "algorithm", "discover weekly", "release radar"],
+    "recommended_response": "To trigger Spotify's algorithm (Discover Weekly/Release Radar), you need high-retention streams and premium saves. We recommend allocating 40% of your budget to Premium Saves and 60% to High Retention Streams within the first 48 hours of release.",
+    "suggested_follow_up": [
+      "What is your budget for this release?",
+      "Do you want me to set up this campaign for you?"
+    ],
+    "related_topics": ["kobj_music_002", "kobj_platforms_001"]
+  },
+  {
+    "id": "kobj_music_002",
+    "title": "Apple Music Chart Placement",
+    "domain": "music",
+    "intent": "action.recommend",
+    "keywords": ["apple music", "chart", "streams", "geo-targeted"],
+    "recommended_response": "Apple Music charts are highly sensitive to geo-targeted volume. If your goal is to chart in Nigeria, you must use our Geo-Targeted Nigerian Streams service rather than global streams.",
+    "suggested_follow_up": [
+      "Are you targeting a specific country?",
+      "Would you like to view our geo-targeted packages?"
+    ],
+    "related_topics": ["kobj_music_001"]
+  }
+]

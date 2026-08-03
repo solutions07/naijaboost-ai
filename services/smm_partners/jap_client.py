@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableMapping
 from typing import Any, Optional, cast
 
-from .base import BaseSMMClient
+from .base import BasePALClient
 
 
-class JustAnotherPanelClient(BaseSMMClient):
+class JustAnotherPanelClient(BasePALClient):
     """Client responsible for interacting with the JustAnotherPanel (JAP) SMM API v2."""
 
     DEFAULT_TIMEOUT: float = 30.0
