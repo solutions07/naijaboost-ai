@@ -1,0 +1,3 @@
+# Phase 2.9B Files Modified
+- **templates/index.html**: Purged hardcoded data. Re-engineered `appendProposalCard` to include a reactive quantity selector that dynamically updates the `Cost` based on unit price. Updated the global `catch(e)` block to intelligently parse and stringify nested `detail` payload objects.
+- **ai_brain_orchestrator.py**: Audited for dummy data. System instructions enforce actual pricing boundaries.

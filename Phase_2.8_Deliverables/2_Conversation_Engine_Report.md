@@ -1,0 +1,2 @@
+# Conversation Engine Report
+Responses from the DualBrainOrchestrator are dynamically injected into the `.ai-chat-stream` DOM node. The UI gracefully handles both authenticated orchestrator outputs and guest knowledge base replies.

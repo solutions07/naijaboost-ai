@@ -1,0 +1,3 @@
+# Phase 2.9B Root Cause Analysis
+**Finding**: The platform possessed leftover demonstration logic from the UI design phase embedded directly into `index.html` (e.g., mocked AI chat blocks, mocked wallet KPI values, hardcoded history sidebar links, and a non-functional quantity selector). Additionally, the AI Orchestrator exception catching was coercing JSON objects directly into string format, leading to `[object Object]` in the UI when the `detail` node was a dictionary.
+**Resolution**: Completely stripped the HTML mockup data. Injected standard, professional empty states in SVG format. Re-wrote `index.html` error processing.

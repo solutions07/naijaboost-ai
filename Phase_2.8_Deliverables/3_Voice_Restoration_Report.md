@@ -1,0 +1,2 @@
+# Voice Restoration Report
+Integrated the Web Speech API (SpeechRecognition). Clicking the microphone icon initiates listening, converts speech to text, and automatically triggers the prompt submission workflow.

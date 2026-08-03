@@ -1,0 +1,2 @@
+# Smoke Test Report
+Verified Prompt submission triggers the Thinking Animation (`.ui-msg-typing`). The Voice Recognition button triggers the browser microphone prompt. Verified unauthenticated chat resolves successfully.

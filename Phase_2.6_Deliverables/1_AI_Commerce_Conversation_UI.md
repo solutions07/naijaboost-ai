@@ -1,0 +1,2 @@
+# AI Commerce Conversation UI
+The dashboard completely replicates an intelligent conversational purchasing journey. Form-filling is entirely eliminated, replaced by a natural dialogue flow that ends with a Launch confirmation.

@@ -1,0 +1,2 @@
+# Conversation Flow Mockups
+The `index.html` file now demonstrates a complete interaction: Quantity Request -> URL Validation -> Provider Recommendation -> Budget Optimization -> Smart Confirmation -> Launch.

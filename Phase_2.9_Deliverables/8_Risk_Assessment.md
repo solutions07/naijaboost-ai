@@ -1,0 +1,3 @@
+# Risk Assessment
+- **In-Memory Sessions**: `ACTIVE_SESSIONS` is currently stored in application memory. High concurrency or horizontal scaling across multiple instances may require moving this to a Redis or PostgreSQL session table. For now, it satisfies the required constraints.
+- **Token Context Limits**: The Knowledge Base injection is capped at 20,000 characters to prevent LLM token overflow or truncation.
