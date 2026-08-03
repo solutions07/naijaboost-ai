@@ -1,0 +1,12 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'test-image', '.']
+  - name: 'test-image'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        echo "=== INSIDE CONTAINER ==="
+        shasum -a 256 templates/index.html templates/landing.html
+        echo "--- TOP 10 LINES OF templates/index.html ---"
+        head -n 10 templates/index.html
