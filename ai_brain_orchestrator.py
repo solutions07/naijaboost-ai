@@ -12,8 +12,10 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
+
 
 from smm_logic_engine import validate_drip_feed_rate, DeliveryRateValidationError
 
@@ -113,14 +115,21 @@ class DualBrainOrchestrator:
             
         memory_state = memory_state or {}
 
+        logger.warning("[DIAG] process_prompt: ENTER")
+        _t0 = time.time()
+
         # Step 1: Google AI Engine (Gemini) Context Extraction (Now includes Knowledge Base!)
         context_summary = self._run_gemini_brain(prompt, language, memory_state)
+        logger.warning(f"[DIAG] process_prompt: gemini brain returned after {time.time() - _t0:.2f}s")
 
         # Step 2: OpenAI Engine (GPT-4o/Mini) JSON Payload Generation
+        _t1 = time.time()
         raw_output = self._run_openai_brain(prompt, language, context_summary, available_providers, memory_state)
+        logger.warning(f"[DIAG] process_prompt: openai brain returned after {time.time() - _t1:.2f}s (total {time.time() - _t0:.2f}s)")
 
         # Step 3: Check if the AI needs more info
         if raw_output.get("status") == "needs_info":
+            logger.warning("[DIAG] process_prompt: EXIT status=needs_info")
             return {
                 "status": "needs_info",
                 "reply": raw_output.get("reply", "Could you provide more details?"),
@@ -129,11 +138,13 @@ class DualBrainOrchestrator:
 
         # Step 4: Safety Validation & Enforced Drip-Feed Bounds for complete plans
         validated_plan = self._validate_and_normalize_plan(raw_output.get("plan", {}), available_providers)
+        logger.warning(f"[DIAG] process_prompt: EXIT status=complete total={time.time() - _t0:.2f}s")
         return {
             "status": "complete",
             "reply": raw_output.get("reply", ""),
             "plan": validated_plan
         }
+
 
     def _run_gemini_brain(self, prompt: str, language: str, memory_state: Dict[str, Any]) -> str:
         if genai and self.gemini_api_key:
@@ -167,8 +178,10 @@ class DualBrainOrchestrator:
         ]
 
         if self._openai_client and self.openai_api_key:
+            _api_t0 = time.time()
             try:
                 system_instruction = (
+
                     "You are the NaijaBoost AI Conversational Commerce Engine.\n"
                     "Your job is to read the user prompt and previous memory, and determine if you have ENOUGH information to launch a campaign.\n"
                     "To launch a campaign, you need: 1) Target Platform/Service 2) Quantity/Budget 3) Target URL.\n\n"
@@ -180,7 +193,9 @@ class DualBrainOrchestrator:
                     "Do NOT ask for URL if they already provided it. Use memory to fill in gaps."
                 )
                 user_msg = f"Memory: {json.dumps(memory_state)}\nPrompt: '{prompt}'\nContext:\n{context_summary}"
+                logger.warning(f"[DIAG] _run_openai_brain: BEFORE API call (model={self.openai_model_name})")
                 response = self._openai_client.chat.completions.create(
+
                     model=self.openai_model_name,
                     messages=[
                         {"role": "system", "content": system_instruction},
@@ -189,11 +204,17 @@ class DualBrainOrchestrator:
                     response_format={"type": "json_object"},
                     temperature=0.2,
                 )
+                logger.warning(f"[DIAG] _run_openai_brain: AFTER API call, took {time.time() - _api_t0:.2f}s")
                 content = response.choices[0].message.content
                 if content:
+                    logger.warning("[DIAG] _run_openai_brain: content parsed OK, returning")
                     return json.loads(content)
+                logger.warning("[DIAG] _run_openai_brain: response had no content, falling through to heuristic")
             except Exception as exc:
+                logger.warning(f"[DIAG] _run_openai_brain: EXCEPTION after {time.time() - _api_t0:.2f}s: {exc!r}")
                 logger.warning(f"OpenAI API failed ({exc}); falling back.")
+
+
 
         # Fallback heuristic
         return {

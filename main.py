@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 import psycopg2
+
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -23,6 +25,8 @@ import uuid
 load_dotenv()
 
 from ai_brain_orchestrator import DualBrainOrchestrator, ParsedServicePlan
+from conversation_manager import ConversationManager
+
 from services.payment_gateway import PaystackGateway
 from wallet_engine import WalletEngine
 from auth_engine import check_admin_auth, get_password_hash, verify_password, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES, get_current_user, require_role
@@ -71,13 +75,27 @@ async def add_security_headers(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "geolocation=()"
+    # Phase 5C: Prevent mobile browsers/intermediate proxies from serving a
+    # stale or partially-cached copy of our dynamic HTML documents. A cached
+    # truncated response (missing the closing </style> tag) was the root
+    # cause of raw CSS rendering on some mobile browsers.
+    content_type = response.headers.get("content-type", "")
+    if "text/html" in content_type:
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
     return response
+
 
 orchestrator = DualBrainOrchestrator()
 wallet_engine = WalletEngine()
+# Phase 5B: wallet_engine is now passed so ConversationManager can attach
+# a read-only wallet readiness advisory once platform+quantity are known.
+conversation_manager = ConversationManager(orchestrator, wallet_engine=wallet_engine)
 paystack_gateway = PaystackGateway()
+
 templates = Jinja2Templates(directory="templates")
-ACTIVE_SESSIONS = {}  # In-memory store for conversational state
+ACTIVE_SESSIONS = {}  # Legacy in-memory store retained for backward compatibility; superseded by ConversationManager
+
 
 def get_db_url() -> str:
     """Resolve the PostgreSQL DATABASE_URL."""
@@ -899,35 +917,37 @@ def create_campaign_from_prompt(request: Request, payload: CampaignPromptRequest
         raise HTTPException(status_code=400, detail="Prompt must not be empty.")
 
     active_providers = lookup_active_providers()
-    
-    # Retrieve or init conversation memory
-    memory_state = ACTIVE_SESSIONS.get(payload.user_id, {})
-    
+
+    # Phase 4A: Delegate multi-turn conversation handling (session state,
+    # missing-info detection, question sequencing, resume support) to the
+    # dedicated ConversationManager, which internally calls the existing
+    # DualBrainOrchestrator once every required slot is filled.
+    logger.warning(f"[DIAG] /api/v1/campaign/prompt: ENTER user={payload.user_id}")
+    _route_t0 = time.time()
     try:
-        brain_response = orchestrator.process_prompt(
-            prompt=payload.prompt,
+        brain_response = conversation_manager.handle_message(
+            user_id=payload.user_id,
+            message=payload.prompt,
             language=payload.language,
             available_providers=active_providers,
-            memory_state=memory_state
         )
+        logger.warning(f"[DIAG] /api/v1/campaign/prompt: handle_message returned after {time.time() - _route_t0:.2f}s status={brain_response.get('status')}")
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:
-        logger.exception("Error processing prompt through DualBrainOrchestrator")
+        logger.exception("Error processing prompt through ConversationManager")
         raise HTTPException(status_code=500, detail="Internal server error while processing campaign prompt.")
 
-    # Update memory with extracted info
-    if "extracted_data" in brain_response:
-        memory_state.update(brain_response["extracted_data"])
-    ACTIVE_SESSIONS[payload.user_id] = memory_state
 
-    # 1. Early Return if AI needs more info
+    # 1. Early Return if AI needs more info (asks ONLY the next required question)
     if brain_response.get("status") == "needs_info":
         return {
             "status": "needs_info",
             "reply": brain_response.get("reply", "Can you provide more details?"),
-            "data": {"user_id": payload.user_id, "memory_state": memory_state}
+            "choices": brain_response.get("choices", []),
+            "data": brain_response.get("data", {"user_id": payload.user_id}),
         }
+
 
     # 2. Proceed with Plan Execution if 'complete'
     plan: ParsedServicePlan = brain_response.get("plan")
@@ -983,12 +1003,13 @@ def create_campaign_from_prompt(request: Request, payload: CampaignPromptRequest
             },
         )
 
-    # Clear memory after successful campaign generation so the next session starts fresh
-    ACTIVE_SESSIONS[payload.user_id] = {}
+    # Clear conversation session after successful campaign generation so the next session starts fresh
+    conversation_manager.complete_session(payload.user_id)
 
     return {
         "status": "success",
         "reply": brain_response.get("reply", "Your campaign is ready."),
+
         "message": "Auto-configured campaign plan generated and verified successfully.",
         "data": {
             "user_id": payload.user_id,

@@ -1,3 +1,27 @@
+
+### DASHBOARD PHASE 3F UPDATE (2026-08-04 23:08) — IMPLEMENTED & DEPLOYED
+- Built on top of Phase 3E's Continuous Railway System (untouched at the algorithmic level).
+- Implemented curated "World-Class Product Polish": premium toast system (window.showToast), fetch-timeout resilience (window.fetchWithTimeout, 20s ceiling on AI calls), empty-wallet "💳 Fund Wallet" nudge replacing dead-end 402 errors, functional copy-to-clipboard (previously non-functional Copy button), rotating "Boost is analyzing…" thinking indicator (lightweight, frontend-only AI personality — no backend/system-prompt changes), accessibility improvements (:focus-visible rings, Escape closes Fund Wallet modal), and button press/hover micro-interactions.
+- New retention feature: "Golden Express" — ~14% of spawned trains render with a golden shimmer + sparkle; clicking one anywhere triggers a confetti burst and a localStorage-based daily streak toast. 100% client-side, zero backend/database cost, directly reinforces the railway brand identity.
+- Explicitly rejected (documented in Phase_3F_Product_Experience_Report.md) to avoid feature bloat/regression risk: global page fade-in/skeleton loading (blank-screen risk if JS fails), session-timeout warning (no reliable frontend expiry signal), and a permanent railway tagline (would clutter the UI).
+- Verified: JS syntax (node --check, exit 0), Jinja2 template render, and live production fetch of authenticated /dashboard confirming all new + pre-existing markers present with zero regressions.
+- Deployed live to Google Cloud Run: service naijaboost-ai (europe-west1), revision naijaboost-ai-00097-k8l (Ready: True).
+- Phase 26 remains postponed per directive.
+
+### DASHBOARD PHASE 3E UPDATE (2026-08-04 21:38) — IMPLEMENTED & DEPLOYED
+
+- Phases 3A, 3B, 3C, 3D, and 3E are now all complete.
+- Dashboard features the "Continuous Railway System": initContinuousRailway replaces the legacy initCampaignExpress carousel controller in templates/index.html.
+- Overlapping-train logic guarantees the railway is never empty: max 2 trains visible simultaneously, new train spawns at 75-85% traversal of the active train.
+- Queue order preserved and non-random: Music Streaming → Social Media → Marketing → Business Growth → AI Services → repeat.
+- Category label updates only when the incoming train becomes active (fade out → change text → fade in). GPU-accelerated translate3d, constant speed, no flicker/snapping.
+- Verified locally (uvicorn) and deployed live to Google Cloud Run: service naijaboost-ai (europe-west1), revision naijaboost-ai-00096-8wv (Ready: True), URL https://naijaboost-ai-955126834900.europe-west1.run.app
+- Phase 3E Product Experience Audit delivered (Phase_3E_Product_Experience_Audit.md) — Overall Score 86/100. Recommended follow-up: "Catch the Express" micro-game retention feature (client-side only, no backend required).
+- Phase 26 remains postponed per directive.
+- Strict UI preservation rules were honored: Language selector, chat input, microphone, send button, sidebar, dashboard, hero, welcome section, backend, and database were NOT modified — animation engine only.
+
+
+
 # 04_CURRENT_PROJECT_STATE.md
 # NaijaBoost AI — Current Project State
 

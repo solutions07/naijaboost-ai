@@ -1333,7 +1333,7 @@
                     }
                     
                     let response;
-                    const lang = langSelect.value;
+                    const lang = window.currentLanguage || 'English';
                     
                     try {
                         if (userId !== "guest") {
@@ -1404,6 +1404,11 @@
                     }
                 } catch(e) {
                     console.error("Global prompt submission error", e);
+                    // Phase 5C: defensive guard — ensure the "thinking" bubble
+                    // is always cleared even if an unexpected exception occurs
+                    // above, so the UI never gets stuck on "Verifying wallet…".
+                    if (typeof typingId !== 'undefined') removeThinking(typingId);
+                    appendAIMessage("Something went wrong on our end. Please try again.");
                 } finally {
                     isProcessing = false;
                 }

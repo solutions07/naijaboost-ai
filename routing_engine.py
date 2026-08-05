@@ -80,5 +80,34 @@ class RoutingEngine:
         # Default fallback
         return {"service_id": "0", "rate": 0.001, "cost_usd": 0.001 * quantity, "name": f"Fallback {service_type}"}
 
+    def find_all_matches(self, service_type: str) -> "list[Dict[str, Any]]":
+        """
+        Phase 4C helper (additive, read-only): returns EVERY service across
+        EVERY provider in the normalized catalog that matches the given
+        service_type keywords. Does not alter existing best-provider or
+        cost-calculation logic used by the live campaign route.
+        """
+        keywords = service_type.replace("_", " ").split()
+        matches = []
+        for provider_id, provider_catalog in self._catalog.items():
+            for sid, srv in provider_catalog.items():
+                name = srv.get("name", "").lower()
+                category = srv.get("category", "").lower()
+                match_score = sum(1 for kw in keywords if kw in name or kw in category)
+                if match_score >= max(1, len(keywords) // 2):
+                    matches.append({
+                        "provider_id": provider_id,
+                        "service_id": sid,
+                        "name": srv.get("name"),
+                        "category": srv.get("category"),
+                        "rate": srv.get("rate", 0),
+                        "min": srv.get("min", 0),
+                        "max": srv.get("max", 0),
+                        "dripfeed": bool(srv.get("dripfeed", False)),
+                        "refill": bool(srv.get("refill", False)),
+                    })
+        return matches
+
 # Singleton instance
 routing_engine = RoutingEngine()
+
