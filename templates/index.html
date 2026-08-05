@@ -8,6 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Showcase Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     
     <!-- Base Styles (Legacy support) -->
     {% include 'components/base/styles.html' %}
@@ -60,7 +62,728 @@
         color: #fff;
         box-shadow: 0 0 10px var(--accent-glow);
     }
+    
+    /* ============================================================
+       PHASE 3C — CAMPAIGN EXPRESS
+       Premium CSS-only SVG metro train animation
+       GPU-accelerated via translate3d / will-change
+    ============================================================ */
+
+    /* Wrapper: fixed height, never pushes content below */
+    /* ============================================================
+       PHASE 3D – CAMPAIGN EXPRESS (FINAL)
+       Multi-train premium metro animation system.
+       GPU-accelerated. Zero regressions.
+    ============================================================ */
+
+    /* Wrapper: fixed height, flex-shrink-0 so it never collapses */
+    .campaign-express-wrapper {
+        width: 100%;
+        height: 158px;          /* body(96) + wheel-drop(18) + pad(44) */
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+        margin-top: 1.5rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .ce-train { transition: none !important; }
+    }
+
+    /* ── TRACK ──────────────────────────────────────────── */
+    .ce-track-layer {
+        position: absolute;
+        bottom: 16px;
+        left: 0; right: 0;
+        height: 20px;
+        pointer-events: none;
+        z-index: 1;
+    }
+    .ce-sleepers {
+        position: absolute;
+        inset: 0;
+        background-image: repeating-linear-gradient(
+            90deg,
+            rgba(255,255,255,0.06) 0px,
+            rgba(255,255,255,0.06) 12px,
+            transparent 12px,
+            transparent 26px
+        );
+    }
+    .ce-rail {
+        position: absolute;
+        left: 0; right: 0;
+        height: 3px;
+        border-radius: 2px;
+        background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255,255,255,0.12) 6%,
+            rgba(255,255,255,0.22) 50%,
+            rgba(255,255,255,0.12) 94%,
+            transparent 100%
+        );
+        box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+    .ce-rail.top-rail { top: 3px; }
+    .ce-rail.bot-rail { bottom: 3px; }
+    .ce-rail-glow {
+        position: absolute;
+        bottom: -6px; left: 15%; right: 15%;
+        height: 10px;
+        background: radial-gradient(ellipse, rgba(251,145,41,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    /* ── CATENARY ────────────────────────────────────────── */
+    .ce-catenary {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 30px;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* ── TRAIN ───────────────────────────────────────────── */
+    .ce-train {
+        position: absolute;
+        bottom: 16px;        /* sits on top of rails */
+        left: 0;
+        display: flex;
+        align-items: flex-end;
+        gap: 0;              /* tight coupling - no gap */
+        will-change: transform;
+        z-index: 2;
+    }
+
+    /* ── CATEGORY LABEL (floats above train entrance) ────── */
+    .ce-train-label {
+        position: absolute;
+        top: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--font-heading);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.4);
+        pointer-events: none;
+        white-space: nowrap;
+        z-index: 5;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    /* ── PHASE 3E: TRAINS LAYER (holds N simultaneous trains) ─ */
+    .ce-trains-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .ce-trains-layer .ce-train {
+        pointer-events: auto;
+    }
+
+    /* ── ENGINE ──────────────────────────────────────────── */
+    .ce-engine {
+        width: 170px;
+        height: 96px;
+        flex-shrink: 0;
+        position: relative;
+    }
+    .ce-engine svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+    }
+
+    /* ── COACH ───────────────────────────────────────────── */
+    .ce-coach {
+        width: 110px;
+        height: 96px;
+        flex-shrink: 0;
+        position: relative;
+        cursor: pointer;
+    }
+    /* Coach body */
+    .ce-coach-body {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 78px;
+        background: linear-gradient(
+            170deg,
+            rgba(38, 43, 65, 0.97) 0%,
+            rgba(20, 24, 40, 0.97) 100%
+        );
+        border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 0 0 4px 4px;
+        box-shadow:
+            0 4px 20px rgba(0,0,0,0.45),
+            inset 0 1px 0 rgba(255,255,255,0.06);
+        overflow: hidden;
+    }
+    /* Roof accent stripe */
+    .ce-coach-body::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: var(--ce-accent, rgba(251,145,41,0.85));
+    }
+    /* Metallic body sheen */
+    .ce-coach-body::after {
+        content: '';
+        position: absolute;
+        top: 4px; left: 0; right: 0;
+        height: 22px;
+        background: linear-gradient(180deg,
+            rgba(255,255,255,0.04) 0%,
+            transparent 100%
+        );
+    }
+    /* Door outline lines */
+    .ce-door {
+        position: absolute;
+        top: 10px;
+        width: 1px;
+        bottom: 10px;
+        background: rgba(255,255,255,0.06);
+    }
+    .ce-door.left  { left: 28px; }
+    .ce-door.right { right: 28px; }
+
+    /* Window */
+    .ce-window {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 38px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 6px 6px 3px 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: var(--text-primary);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+        transition: box-shadow 0.2s ease;
+        overflow: hidden;
+    }
+    .ce-window svg { width: 22px; height: 22px; }
+    /* Glass glare on window */
+    .ce-window::after {
+        content: '';
+        position: absolute;
+        top: 2px; left: 4px;
+        width: 40%;
+        height: 40%;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+        border-radius: 3px;
+        pointer-events: none;
+    }
+    .ce-coach:hover .ce-window {
+        box-shadow:
+            inset 0 1px 0 rgba(255,255,255,0.08),
+            0 0 12px rgba(251,145,41,0.08);
+    }
+
+    /* Coach label */
+    .ce-label {
+        position: absolute;
+        bottom: 5px;
+        left: 0; right: 0;
+        text-align: center;
+        padding: 0 3px;
+        line-height: 1;
+    }
+    .ce-service-name {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: rgba(255,255,255,0.9);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        letter-spacing: 0.2px;
+    }
+    .ce-service-cat {
+        display: block;
+        font-size: 0.54rem;
+        font-weight: 700;
+        color: var(--ce-accent, rgba(251,145,41,0.85));
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* ── WHEELS / BOGIES ─────────────────────────────────── */
+    .ce-bogies {
+        position: absolute;
+        bottom: -18px;
+        left: 6px; right: 6px;
+        display: flex;
+        justify-content: space-between;
+        pointer-events: none;
+    }
+    .ce-bogie {
+        width: 30px;
+        height: 8px;
+        background: rgba(22,25,40,0.95);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 2px;
+        position: relative;
+    }
+    .ce-bogie::before, .ce-bogie::after {
+        content: '';
+        position: absolute;
+        bottom: -7px;
+        width: 12px; height: 12px;
+        border-radius: 50%;
+        background:
+            radial-gradient(circle at 38% 32%,
+                rgba(72,76,100,1) 0%,
+                rgba(22,24,38,1) 60%,
+                rgba(10,12,24,1) 100%
+            );
+        border: 1px solid rgba(255,255,255,0.13);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .ce-bogie::before { left: 1px; }
+    .ce-bogie::after  { right: 1px; }
+
+    /* ── COUPLER ─────────────────────────────────────────── */
+    .ce-coupler-bar {
+        position: absolute;
+        right: -4px;
+        top: 40px;
+        width: 4px;
+        height: 8px;
+        background: rgba(90,96,120,1);
+        border-radius: 0 2px 2px 0;
+        z-index: 3;
+    }
+
+    /* ── HEADLIGHT PULSE ─────────────────────────────────── */
+    @keyframes ceHLPulse {
+        0%, 100% { opacity: 0.75; }
+        50%       { opacity: 1.0; }
+    }
+    .ce-hl { animation: ceHLPulse 2s ease-in-out infinite; }
+
+    /* ── HOVER LIFT ──────────────────────────────────────── */
+    .ce-coach:hover .ce-coach-body {
+        border-color: rgba(251,145,41,0.3);
+    }
+
+    /* ---- TRACK ---- */
+    .ce-track-layer {
+        position: absolute;
+        bottom: 18px;
+        left: 0;
+        right: 0;
+        height: 22px;
+        pointer-events: none;
+    }
+    .ce-rail {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255,255,255,0.08) 5%,
+            rgba(255,255,255,0.15) 50%,
+            rgba(255,255,255,0.08) 95%,
+            transparent 100%
+        );
+    }
+    .ce-rail.top-rail { bottom: 6px; }
+    .ce-rail.bot-rail { bottom: 0; }
+    .ce-sleepers {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 10px;
+        background-image: repeating-linear-gradient(
+            90deg,
+            rgba(255,255,255,0.07) 0px,
+            rgba(255,255,255,0.07) 14px,
+            transparent 14px,
+            transparent 28px
+        );
+    }
+    /* Soft glow under rails */
+    .ce-rail-glow {
+        position: absolute;
+        bottom: -4px;
+        left: 10%;
+        right: 10%;
+        height: 8px;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgba(251,145,41,0.12) 0%, transparent 70%);
+    }
+
+    /* ---- CATENARY (overhead wire) ---- */
+    .ce-catenary {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 28px;
+        pointer-events: none;
+        overflow: visible;
+    }
+
+    /* ---- TRAIN ---- */
+    .ce-train {
+        position: absolute;
+        bottom: 22px;            /* sits on rails */
+        left: 0;
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        will-change: transform;
+        /* JS controls the actual animation via class toggle */
+    }
+    .ce-train.ce-animating {
+        animation: ceTrainRun var(--ce-duration, 32s) linear forwards;
+    }
+    @keyframes ceTrainRun {
+        from { transform: translate3d(calc(100vw + 80px), 0, 0); }
+        to   { transform: translate3d(calc(-100% - 80px), 0, 0); }
+    }
+
+    /* ---- ENGINE ---- */
+    .ce-engine {
+        position: relative;
+        width: 130px;
+        height: 110px;
+        flex-shrink: 0;
+    }
+    .ce-engine svg { width: 100%; height: 100%; }
+
+    /* ---- COACH ---- */
+    .ce-coach {
+        position: relative;
+        width: 140px;
+        height: 104px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+    .ce-coach-body {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+            175deg,
+            rgba(35, 39, 56, 0.98) 0%,
+            rgba(22, 25, 38, 0.98) 100%
+        );
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px 10px 6px 6px;
+        position: relative;
+        box-shadow:
+            0 4px 24px rgba(0,0,0,0.4),
+            inset 0 1px 0 rgba(255,255,255,0.07);
+        transition: border-color 0.2s ease;
+        overflow: hidden;
+    }
+    .ce-coach:hover .ce-coach-body {
+        border-color: rgba(251,145,41,0.4);
+    }
+    /* Roof stripe – orange accent */
+    .ce-coach-body::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, rgba(251,145,41,0.9), rgba(251,145,41,0.4));
+        border-radius: 10px 10px 0 0;
+    }
+    /* Subtle reflection on coach body */
+    .ce-coach-body::after {
+        content: '';
+        position: absolute;
+        top: 4px;
+        left: 8px;
+        right: 8px;
+        height: 30%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 100%);
+        border-radius: 4px;
+    }
+    /* Coach window */
+    .ce-window {
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 56px;
+        height: 44px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        color: var(--text-primary);
+        box-shadow:
+            inset 0 1px 2px rgba(255,255,255,0.06),
+            0 0 12px rgba(255,255,255,0.03);
+        transition: box-shadow 0.2s ease;
+    }
+    .ce-coach:hover .ce-window {
+        box-shadow:
+            inset 0 1px 2px rgba(255,255,255,0.1),
+            0 0 16px rgba(251,145,41,0.1);
+    }
+    .ce-window img { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; }
+    /* Coach label */
+    .ce-label {
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        padding: 0 4px;
+    }
+    .ce-service-name {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+    }
+    .ce-service-cat {
+        display: block;
+        font-size: 0.6rem;
+        font-weight: 600;
+        color: rgba(251,145,41,0.85);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+        margin-top: 1px;
+    }
+    /* Coach bogies (wheels) */
+    .ce-bogies {
+        position: absolute;
+        bottom: -10px;
+        left: 8px;
+        right: 8px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .ce-bogie {
+        width: 28px;
+        height: 10px;
+        background: rgba(30,33,50,0.9);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 3px;
+        position: relative;
+    }
+    .ce-bogie::before, .ce-bogie::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(60,64,80,1) 30%, rgba(20,22,35,1) 100%);
+        border: 1px solid rgba(255,255,255,0.15);
+    }
+    .ce-bogie::before { left: 1px; }
+    .ce-bogie::after  { right: 1px; }
+
+    /* Inter-coach coupler */
+    .ce-coupler {
+        position: absolute;
+        bottom: 12px;
+        right: -5px;
+        width: 5px;
+        height: 6px;
+        background: rgba(80,84,100,1);
+        border-radius: 1px;
+        z-index: 2;
+    }
+
+    /* ---- ENGINE BOGIES (same style) ---- */
+    .ce-engine-bogies {
+        position: absolute;
+        bottom: -10px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* Headlight glow animation */
+    @keyframes ceHeadlightPulse {
+        0%, 100% { opacity: 0.7; }
+        50%       { opacity: 1.0; }
+    }
+    .ce-headlight-glow {
+        animation: ceHeadlightPulse 2.5s ease-in-out infinite;
+    }
+
+    /* ---- REDUCED-MOTION fallback ---- */
+    @media (prefers-reduced-motion: reduce) {
+        .ce-train { transition: none !important; }
+    }
+
+    /* ============================================================
+       PHASE 3F — WORLD-CLASS PRODUCT POLISH
+       Toasts, micro-interactions, accessibility, Golden Express.
+    ============================================================ */
+
+    /* ---- Premium toast notifications ---- */
+    #nbToastContainer {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        z-index: 100000;
+        pointer-events: none;
+        align-items: center;
+    }
+    .nb-toast {
+        background: rgba(20, 22, 34, 0.97);
+        border: 1px solid var(--border-glass, rgba(251,145,41,0.3));
+        color: #fff;
+        padding: 0.75rem 1.25rem;
+        border-radius: 12px;
+        font-family: var(--font-body, 'Inter', sans-serif);
+        font-size: 0.88rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        max-width: min(90vw, 380px);
+        text-align: center;
+    }
+    .nb-toast.show { opacity: 1; transform: translateY(0); }
+    .nb-toast-success { border-color: rgba(16,185,129,0.55); }
+    .nb-toast-error   { border-color: rgba(239,68,68,0.55); }
+    .nb-toast-gold    { border-color: rgba(255,215,0,0.6); box-shadow: 0 10px 30px rgba(255,215,0,0.18); }
+
+    /* ---- Lightweight confetti burst (Golden Express) ---- */
+    .nb-confetti-piece {
+        position: fixed;
+        width: 7px; height: 7px;
+        border-radius: 2px;
+        pointer-events: none;
+        z-index: 100001;
+        animation: nbConfettiBurst 0.9s ease-out forwards;
+    }
+    @keyframes nbConfettiBurst {
+        0%   { transform: translate(0,0) rotate(0deg); opacity: 1; }
+        100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .nb-confetti-piece { display: none; }
+    }
+
+    /* ---- Golden Express (retention delight moment) ---- */
+    .ce-train.ce-golden {
+        filter: drop-shadow(0 0 14px rgba(255,215,0,0.6)) drop-shadow(0 0 3px rgba(255,239,170,0.85));
+        cursor: pointer;
+    }
+    .ce-train.ce-golden::after {
+        content: '✨';
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 1rem;
+        animation: nbGoldenPulse 1.15s ease-in-out infinite;
+        pointer-events: none;
+    }
+    .ce-train.ce-golden.ce-caught {
+        filter: none;
+        transition: filter 0.4s ease;
+    }
+    .ce-train.ce-golden.ce-caught::after { display: none; }
+    @keyframes nbGoldenPulse {
+        0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+        50%      { opacity: 1;    transform: translateX(-50%) scale(1.2); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .ce-train.ce-golden { filter: none; cursor: default; }
+        .ce-train.ce-golden::after { display: none; }
+    }
+
+    /* ---- Premium micro-interactions: button press feedback ---- */
+    .prompt-submit-btn,
+    .prompt-action-btn,
+    .ui-btn-primary,
+    .ui-btn-secondary,
+    .lang-pill {
+        transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .prompt-submit-btn:active,
+    .prompt-action-btn:active,
+    .ui-btn-primary:active,
+    .ui-btn-secondary:active {
+        transform: scale(0.96);
+    }
+
+    /* ---- Desktop-only hover glow on primary send button ---- */
+    @media (hover: hover) and (pointer: fine) {
+        .prompt-submit-btn:hover {
+            box-shadow: 0 0 0 6px rgba(251,145,41,0.14), 0 4px 14px rgba(251,145,41,0.35);
+        }
+        .prompt-action-btn:hover {
+            transform: translateY(-1px);
+        }
+    }
+
+    /* ---- Accessibility: visible focus rings ---- */
+    .prompt-submit-btn:focus-visible,
+    .prompt-action-btn:focus-visible,
+    .lang-pill:focus-visible,
+    .ui-btn-primary:focus-visible,
+    .ui-btn-secondary:focus-visible,
+    .nav-item:focus-visible {
+        outline: 2px solid var(--accent-orange, #FB9129);
+        outline-offset: 2px;
+    }
+
+    /* ---- Rotating "AI thinking" status text ---- */
+    .nb-thinking-text {
+        font-size: 0.76rem;
+        color: var(--text-muted, #7A7A8E);
+        margin-top: 0.4rem;
+        opacity: 0.9;
+    }
+
+    /* ---- Copy feedback checkmark swap ---- */
+    .nb-copy-btn.nb-copied {
+        color: var(--success, #10B981) !important;
+    }
     </style>
+
     <script src="https://js.paystack.co/v1/inline.js"></script>
 </head>
 <body class="ai-theme-dark">
@@ -87,11 +810,15 @@
                 </button>
             </div>
             <nav class="sidebar-nav">
-                <button class="ui-btn ui-btn-primary" style="width: 100%; margin-bottom: 1rem;">+ New Chat</button>
-                <div class="nav-section-title">History</div>
+                <button class="ui-btn ui-btn-primary" id="newChatBtn" style="width: 100%; margin-bottom: 1rem;">+ New Chat</button>
+                <div class="nav-section-title">Conversation History</div>
                 
+                <div id="conversationHistoryList" style="display:none; flex-direction:column; gap:0.5rem;">
+                    <!-- History items will go here -->
+                </div>
+
                 <!-- Professional Empty State for History -->
-                <div style="text-align:center; padding: 2rem 1rem; color:var(--text-muted);">
+                <div id="conversationHistoryEmpty" style="text-align:center; padding: 2rem 1rem; color:var(--text-muted);">
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.5; margin-bottom:0.5rem;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     <div style="font-size:0.85rem;">No conversations yet.</div>
                 </div>
@@ -101,13 +828,20 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                     <span>Settings</span>
                 </a>
+                <a href="#" class="nav-item" id="closeSidebarActionBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    <span>Close Menu</span>
+                </a>
             </div>
         </aside>
 
         <!-- Main Conversational Workspace -->
         <main class="ai-main-workspace">
             <header class="desktop-topbar">
-                <div class="topbar-left">
+                <div class="topbar-left" style="display:flex; align-items:center; gap:1rem;">
+                    <button class="hamburger-btn desktop-menu-btn" id="desktopMenuBtn" aria-label="Open Menu">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
                     <h1 class="workspace-title">AI Growth Agent</h1>
                 </div>
             </header>
@@ -115,17 +849,45 @@
             <div class="ai-canvas-container" id="chatCanvas">
                 <div class="ai-chat-stream">
                     <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:var(--text-secondary); text-align:center; padding:2rem;">
-                        <h2 id="welcomeHeadline" style="color:white; font-family:var(--font-heading); margin:0 0 0.5rem 0; font-size:1.8rem; font-weight:700;">Welcome back, Partner. Build Smarter. Grow Faster.</h2>
+                        <h2 id="welcomeHeadline" style="color:white; font-family:var(--font-heading); margin:0 0 0.5rem 0; font-size:1.8rem; font-weight:700;">Welcome to NaijaBoost AI.<br>Build Smarter. Grow Faster.</h2>
                         <p class="tagline" style="color:var(--accent-orange); font-size:1.1rem; font-weight:600; margin:0 0 1.5rem 0; letter-spacing:0.5px;">Work Smartly. Spend Wisely.</p>
-                        <p class="assistant-intro" style="max-width:480px; line-height:1.6; font-size:1.05rem; color:var(--text-secondary);">I'm your AI Growth Strategist. Describe your business goal naturally, and I'll design, optimize, price, and launch the best campaign for you automatically.</p>
+                        <p class="assistant-intro" style="max-width:480px; line-height:1.6; font-size:1.05rem; color:var(--text-secondary);">I'm your AI Growth Strategist. Describe your business goal naturally, and I'll design, optimize, price, and launch the best campaign automatically.</p>
+
+                        <!-- Phase 3D: Campaign Express — Multi-Train System -->
+                        <div class="campaign-express-wrapper" id="campaignExpressWrapper">
+
+                            <!-- Category label (updated by JS) -->
+                            <div class="ce-train-label" id="ceTrainLabel"></div>
+
+                            <!-- Railway Track -->
+                            <div class="ce-track-layer" aria-hidden="true">
+                                <div class="ce-sleepers"></div>
+                                <div class="ce-rail top-rail"></div>
+                                <div class="ce-rail bot-rail"></div>
+                                <div class="ce-rail-glow"></div>
+                            </div>
+
+                            <!-- Catenary Wire -->
+                            <svg class="ce-catenary" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 30">
+                                <path d="M0,4 Q300,16 600,4 Q900,16 1200,4"
+                                      fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="0.8"/>
+                                <line x1="120" y1="0" x2="120" y2="16" stroke="rgba(255,255,255,0.1)" stroke-width="1.2"/>
+                                <line x1="360" y1="0" x2="360" y2="16" stroke="rgba(255,255,255,0.1)" stroke-width="1.2"/>
+                                <line x1="600" y1="0" x2="600" y2="16" stroke="rgba(255,255,255,0.1)" stroke-width="1.2"/>
+                                <line x1="840" y1="0" x2="840" y2="16" stroke="rgba(255,255,255,0.1)" stroke-width="1.2"/>
+                                <line x1="1080" y1="0" x2="1080" y2="16" stroke="rgba(255,255,255,0.1)" stroke-width="1.2"/>
+                            </svg>
+
+                            <!-- Phase 3E: Continuous Railway System — trains layer (JS builds & animates trains here) -->
+                            <div class="ce-trains-layer" id="ceTrainsLayer" aria-hidden="true"></div>
+                        </div>
+
                     </div>
                 </div>
             </div>
-
-            <!-- Prompt Area -->
             <div class="prompt-area-container">
                 <div class="language-selection-bar" id="languagePillsBar">
-                    <span class="language-label">🌐 Select Prompt Language:</span>
+                    <span class="language-label">🌐 Language:</span>
                     <div class="language-pills" id="languagePills">
                         <button type="button" class="lang-pill active" onclick="selectLanguage('English', this)">English</button>
                         <button type="button" class="lang-pill" onclick="selectLanguage('Pidgin', this)">Pidgin</button>
@@ -135,11 +897,11 @@
                     </div>
                 </div>
                 <div class="prompt-wrapper">
-                    <button class="prompt-action-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></button>
+                    <button type="button" class="prompt-action-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></button>
                     <textarea class="prompt-input" rows="1" placeholder="Type your response..."></textarea>
                     <div class="prompt-controls-right">
-                        <button class="prompt-action-btn mic-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg></button>
-                        <button class="prompt-submit-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
+                        <button type="button" class="prompt-action-btn mic-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg></button>
+                        <button type="button" class="prompt-submit-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
                     </div>
                 </div>
             </div>
@@ -170,8 +932,98 @@
 
     <!-- Scripts -->
     <script>
+        /* ============================================================
+           PHASE 3F — WORLD-CLASS PRODUCT POLISH: shared utilities
+           Toasts, confetti, Golden Express streak. Frontend-only,
+           no backend/database dependency.
+        ============================================================ */
+        (function () {
+            window.showToast = function (message, type, duration) {
+                type = type || 'info';
+                duration = duration || 3500;
+                var container = document.getElementById('nbToastContainer');
+                if (!container) {
+                    container = document.createElement('div');
+                    container.id = 'nbToastContainer';
+                    container.setAttribute('role', 'status');
+                    container.setAttribute('aria-live', 'polite');
+                    document.body.appendChild(container);
+                }
+                var toast = document.createElement('div');
+                toast.className = 'nb-toast nb-toast-' + type;
+                toast.textContent = message;
+                container.appendChild(toast);
+                requestAnimationFrame(function () { toast.classList.add('show'); });
+                setTimeout(function () {
+                    toast.classList.remove('show');
+                    setTimeout(function () { toast.remove(); }, 300);
+                }, duration);
+            };
+
+            window.spawnConfetti = function (x, y) {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                var colors = ['#FFD700', '#FB9129', '#10B981', '#38BDF8', '#F472B6'];
+                for (var i = 0; i < 22; i++) {
+                    var el = document.createElement('div');
+                    el.className = 'nb-confetti-piece';
+                    el.style.left = x + 'px';
+                    el.style.top = y + 'px';
+                    el.style.background = colors[i % colors.length];
+                    var angle = Math.random() * 2 * Math.PI;
+                    var dist = 55 + Math.random() * 85;
+                    el.style.setProperty('--dx', (Math.cos(angle) * dist) + 'px');
+                    el.style.setProperty('--dy', (Math.sin(angle) * dist - 35) + 'px');
+                    el.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+                    document.body.appendChild(el);
+                    (function (node) { setTimeout(function () { node.remove(); }, 950); })(el);
+                }
+            };
+
+            // Client-side daily streak for the "Golden Express" retention feature.
+            // No backend required: localStorage-based, resets if a day is missed.
+            window.updateGoldenStreak = function () {
+                var todayStr = new Date().toDateString();
+                var lastStr = localStorage.getItem('nb_gx_last_date');
+                var streak = parseInt(localStorage.getItem('nb_gx_streak') || '0', 10);
+                if (lastStr === todayStr) return streak; // already caught today
+                var yesterday = new Date(Date.now() - 86400000).toDateString();
+                streak = (lastStr === yesterday) ? (streak + 1) : 1;
+                localStorage.setItem('nb_gx_last_date', todayStr);
+                localStorage.setItem('nb_gx_streak', String(streak));
+                return streak;
+            };
+
+            window.catchGoldenExpress = function (x, y) {
+                window.spawnConfetti(x, y);
+                var streak = window.updateGoldenStreak();
+                window.showToast('✨ You caught the Golden Express! Streak: Day ' + streak + ' 🔥', 'gold', 4200);
+            };
+
+            // Accessibility: allow Escape to close the Fund Wallet modal.
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    var fm = document.getElementById('fundModal');
+                    if (fm && fm.style.display === 'flex' && typeof window.closeFundModal === 'function') {
+                        window.closeFundModal();
+                    }
+                }
+            });
+
+            // Generic fetch-with-timeout helper for resilient AI/network calls.
+            window.fetchWithTimeout = function (url, opts, ms) {
+                opts = opts || {};
+                ms = ms || 20000;
+                var controller = new AbortController();
+                var timer = setTimeout(function () { controller.abort(); }, ms);
+                opts.signal = controller.signal;
+                return fetch(url, opts).finally(function () { clearTimeout(timer); });
+            };
+        })();
+
         document.addEventListener('DOMContentLoaded', () => {
             const menuBtn = document.getElementById('mobileMenuBtn');
+
+            const desktopMenuBtn = document.getElementById('desktopMenuBtn');
             const closeBtn = document.getElementById('closeSidebarBtn');
             const sidebar = document.getElementById('mainSidebar');
             const sidebarOverlay = document.getElementById('sidebarOverlay');
@@ -191,8 +1043,62 @@
             };
 
             if (menuBtn) menuBtn.addEventListener('click', toggleSidebar);
+            if (desktopMenuBtn) desktopMenuBtn.addEventListener('click', toggleSidebar);
             if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
             if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+
+            // Menu logic
+            const newChatBtn = document.getElementById('newChatBtn');
+            const closeSidebarActionBtn = document.getElementById('closeSidebarActionBtn');
+            if (closeSidebarActionBtn) closeSidebarActionBtn.addEventListener('click', (e) => { e.preventDefault(); closeSidebar(); });
+
+            let conversations = [];
+            const renderHistory = () => {
+                const historyList = document.getElementById('conversationHistoryList');
+                const historyEmpty = document.getElementById('conversationHistoryEmpty');
+                if (conversations.length === 0) {
+                    if (historyList) historyList.style.display = 'none';
+                    if (historyEmpty) historyEmpty.style.display = 'block';
+                } else {
+                    if (historyList) {
+                        historyList.style.display = 'flex';
+                        historyList.innerHTML = '';
+                        conversations.forEach(conv => {
+                            historyList.innerHTML += `<a href="#" class="nav-item ghost">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>${conv.title}</span>
+                            </a>`;
+                        });
+                    }
+                    if (historyEmpty) historyEmpty.style.display = 'none';
+                }
+            };
+            
+            const startNewChat = () => {
+                const chatStream = document.querySelector('.ai-chat-stream');
+                if (chatStream) {
+                    const welcomeMsg = chatStream.firstElementChild; // The initial greeting block
+                    chatStream.innerHTML = '';
+                    if (welcomeMsg) chatStream.appendChild(welcomeMsg);
+                }
+                
+                if (window.currentChatHasMessages) {
+                    conversations.unshift({ id: Date.now(), title: "Previous Conversation" });
+                    renderHistory();
+                    window.currentChatHasMessages = false;
+                }
+                
+                closeSidebar();
+            };
+            
+            if (newChatBtn) newChatBtn.addEventListener('click', startNewChat);
+            renderHistory();
+
+            // Architecture for future service interaction
+            window.handleServiceClick = (serviceName) => {
+                console.log(`Service architecture ready. Interacted with: ${serviceName}`);
+                // Future phase will insert this into the prompt area or initiate a direct campaign flow
+            };
 
             // Auto-resize textarea
             const textarea = document.querySelector('.prompt-input');
@@ -222,6 +1128,17 @@
                 chatCanvas.scrollTop = chatCanvas.scrollHeight;
             };
 
+            // Rotating micro-copy while the AI is "thinking" — reinforces
+            // that work is actively happening (Phase 3F: AI personality "Boost").
+            const THINKING_PHRASES = [
+                "Boost is analyzing your request…",
+                "Matching the best provider…",
+                "Calculating optimal budget…",
+                "Verifying wallet & routing…",
+                "Almost ready…"
+            ];
+            const thinkingIntervals = {};
+
             // Function to append thinking animation
             const appendThinking = () => {
                 const id = 'typing-' + Date.now();
@@ -233,13 +1150,29 @@
                                 <div class="ui-msg-typing">
                                     <div class="dot"></div><div class="dot"></div><div class="dot"></div>
                                 </div>
+                                <div class="nb-thinking-text">${THINKING_PHRASES[0]}</div>
                             </div>
                         </div>
                     </div>`;
                 chatStream.insertAdjacentHTML('beforeend', msgHtml);
                 chatCanvas.scrollTo({ top: chatCanvas.scrollHeight, behavior: 'smooth' });
+                let phraseIdx = 0;
+                thinkingIntervals[id] = setInterval(() => {
+                    phraseIdx = (phraseIdx + 1) % THINKING_PHRASES.length;
+                    const el = document.getElementById(id);
+                    const textEl = el && el.querySelector('.nb-thinking-text');
+                    if (textEl) textEl.textContent = THINKING_PHRASES[phraseIdx];
+                }, 1700);
                 return id;
             };
+
+            // Safely removes a thinking bubble and clears its rotating interval.
+            const removeThinking = (id) => {
+                if (thinkingIntervals[id]) { clearInterval(thinkingIntervals[id]); delete thinkingIntervals[id]; }
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            };
+
 
             // Function to append AI text message
             const appendAIMessage = (text) => {
@@ -247,7 +1180,50 @@
                     <div class="chat-message ai-message">
                         <div class="message-avatar">NB</div>
                         <div class="message-body ui-msg-ai">
+                            <div class="message-content"><p class="nb-msg-text">${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p></div>
+                            <div class="response-action-bar" style="display:flex; gap:1rem; margin-top:0.75rem; color:var(--text-muted); font-size:0.85rem; opacity:0.8; align-items:center;">
+                                <span title="Speaker" style="cursor:pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">🔊 Speaker</span>
+                                <span class="nb-copy-btn" title="Copy" style="cursor:pointer; transition: opacity 0.2s, color 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8" onclick="window.copyAIMessage(this)">📋 Copy</span>
+                                <span title="Share" style="cursor:pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">📤 Share</span>
+                                <span title="Helpful" style="cursor:pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">👍 Helpful</span>
+                                <span title="Not Helpful" style="cursor:pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">👎 Not Helpful</span>
+                            </div>
+                        </div>
+                    </div>`;
+                chatStream.insertAdjacentHTML('beforeend', msgHtml);
+                chatCanvas.scrollTo({ top: chatCanvas.scrollHeight, behavior: 'smooth' });
+            };
+
+            // Phase 3F: Functional copy-to-clipboard with checkmark feedback + toast.
+            window.copyAIMessage = (btn) => {
+                const p = btn.closest('.message-content') && btn.closest('.message-content').querySelector('.nb-msg-text');
+                const textToCopy = p ? p.innerText : '';
+                if (!textToCopy) return;
+                const finish = () => {
+                    const original = btn.textContent;
+                    btn.textContent = '✅ Copied';
+                    btn.classList.add('nb-copied');
+                    window.showToast && window.showToast('Copied to clipboard', 'success', 1800);
+                    setTimeout(() => { btn.textContent = original; btn.classList.remove('nb-copied'); }, 1600);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(textToCopy).then(finish).catch(finish);
+                } else {
+                    finish();
+                }
+            };
+
+            // Phase 3F: Empty-wallet nudge — appends an AI message with an
+            // embedded "Fund Wallet" button instead of a dead-end error.
+            const appendFundingNudge = (text) => {
+                const msgHtml = `
+                    <div class="chat-message ai-message">
+                        <div class="message-avatar">NB</div>
+                        <div class="message-body ui-msg-ai">
                             <div class="message-content"><p>${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p></div>
+                            <div style="margin-top:0.75rem;">
+                                <button type="button" class="ui-btn ui-btn-primary" style="padding:0.6rem 1.25rem; font-size:0.85rem;" onclick="window.openFundModal && window.openFundModal()">💳 Fund Wallet</button>
+                            </div>
                         </div>
                     </div>`;
                 chatStream.insertAdjacentHTML('beforeend', msgHtml);
@@ -255,6 +1231,7 @@
             };
 
             const appendProposalCard = (plan, financial, provider) => {
+
                 const cardId = 'proposal-' + Date.now();
                 const unitPrice = financial.cost_ngn / plan.quantity;
                 
@@ -285,6 +1262,13 @@
                                 <div class="proposal-actions" style="margin-top: 1.25rem; display:flex; gap:0.5rem;">
                                     <button class="ui-btn ui-btn-primary" style="flex:1; padding:0.5rem; min-height:44px; font-size:0.85rem;" onclick="launchCampaign('${cardId}')">Launch Campaign</button>
                                 </div>
+                            </div>
+                            <div class="response-action-bar" style="display:flex; gap:1rem; margin-top:0.75rem; color:var(--text-muted); font-size:0.85rem; opacity:0.8; align-items:center;">
+                                <span title="Speaker" style="cursor:pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">🔊 Speaker</span>
+                                <span title="Copy" style="cursor:pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">📋 Copy</span>
+                                <span title="Share" style="cursor:pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">📤 Share</span>
+                                <span title="Helpful" style="cursor:pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">👍 Helpful</span>
+                                <span title="Not Helpful" style="cursor:pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">👎 Not Helpful</span>
                             </div>
                         </div>
                     </div>`;
@@ -324,6 +1308,8 @@
                 const promptText = textarea.value.trim();
                 if (!promptText || isProcessing) return;
                 
+                window.currentChatHasMessages = true;
+
                 textarea.value = '';
                 textarea.style.height = 'auto';
                 appendUserMessage(promptText);
@@ -352,7 +1338,8 @@
                     try {
                         if (userId !== "guest") {
                             // Authenticated Flow -> Campaign Orchestrator
-                            response = await fetch('/api/v1/campaign/prompt', {
+                            // Phase 3F: fetchWithTimeout guards against silent hangs (20s ceiling)
+                            response = await window.fetchWithTimeout('/api/v1/campaign/prompt', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({
@@ -363,7 +1350,7 @@
                             });
                         } else {
                             // Unauthenticated Flow -> Consultant Chat
-                            response = await fetch('/api/v1/auth/consultant-chat', {
+                            response = await window.fetchWithTimeout('/api/v1/auth/consultant-chat', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ message: promptText })
@@ -371,15 +1358,16 @@
                         }
                     } catch (e) {
                         console.error('Fetch error:', e);
-                        const id = appendThinking();
-                        setTimeout(() => {
-                            document.getElementById(id).remove();
-                            appendAIMessage(`Unable to process your request. Service temporarily unavailable. Error: ${e.message}`);
-                        }, 500);
+                        removeThinking(typingId);
+                        const isTimeout = e && e.name === 'AbortError';
+                        appendAIMessage(isTimeout
+                            ? "This is taking longer than expected. Please try again in a moment."
+                            : `Unable to process your request. Service temporarily unavailable. Error: ${e.message}`);
+                        window.showToast && window.showToast(isTimeout ? 'Request timed out' : 'Network error', 'error', 3000);
                         return;
                     }
                     
-                    document.getElementById(typingId).remove();
+                    removeThinking(typingId);
 
                     if (response.status === 402) {
                         let errMsg = "Insufficient funds for this campaign.";
@@ -387,8 +1375,9 @@
                             const data = await response.json();
                             if (data.message) errMsg = data.message;
                         } catch(e) {}
-                        appendAIMessage(errMsg);
+                        appendFundingNudge(errMsg);
                     } else if (response.ok) {
+
                         try {
                             const data = await response.json();
                             if (data.reply && data.status !== 'success') {
@@ -434,19 +1423,8 @@
                     const meRes = await fetch('/api/v1/auth/me');
                     if (meRes.ok) {
                         const meData = await meRes.json();
-                        if (meData && meData.user_id) {
-                            let firstName = "Partner";
-                            if (meData.full_name) {
-                                firstName = meData.full_name.split(' ')[0];
-                            } else if (meData.user_id) {
-                                firstName = meData.user_id.split('_')[0];
-                                firstName = firstName.charAt(0).toUpperCase() + firstName.slice(1);
-                            }
-                            const welcomeHeadline = document.getElementById('welcomeHeadline');
-                            if (welcomeHeadline) {
-                                welcomeHeadline.innerText = `Welcome back, ${firstName}. Build Smarter. Grow Faster.`;
-                            }
-                        }
+                        // Phase 2: DO NOT personalize greeting at this stage
+                        // Just ensure we get meData safely without failing.
                     }
                 } catch (e) {
                     console.warn("Could not fetch live dashboard data.");
@@ -503,9 +1481,13 @@
             };
 
             if (micBtn) {
-                micBtn.addEventListener('click', () => {
+                micBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
                     if (!speechRecognition) {
-                        alert("Speech recognition is not supported on this browser device.");
+                        if (textarea) {
+                            textarea.value = "";
+                            textarea.placeholder = "Voice unsupported. Please type instead.";
+                        }
                         return;
                     }
                     
@@ -620,10 +1602,20 @@
                                     const balRes = await fetch(`/api/v1/wallet/balance/${userId}`);
                                     const balData = await balRes.json();
                                     document.getElementById('walletBalanceLive').innerText = `₦${balData.data.balance_ngn.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`;
-                                    alert(`Payment Successful! Wallet credited ₦${amount.toLocaleString()} (Ref: ${response.reference})`);
+                                    if (window.showToast) {
+                                        window.showToast(`✅ Wallet credited ₦${amount.toLocaleString()} successfully!`, 'success', 4500);
+                                        const btn = document.querySelector('.prompt-submit-btn');
+                                        if (btn && window.spawnConfetti) {
+                                            const r = btn.getBoundingClientRect();
+                                            window.spawnConfetti(r.left + r.width / 2, r.top);
+                                        }
+                                    } else {
+                                        alert(`Payment Successful! Wallet credited ₦${amount.toLocaleString()} (Ref: ${response.reference})`);
+                                    }
                                 } catch(err) {
                                     console.error("Error confirming credit inline:", err);
-                                    alert(`Network error confirming payment. If you were charged, your balance will update shortly.`);
+                                    window.showToast ? window.showToast('Network error confirming payment. If you were charged, your balance will update shortly.', 'error', 4500) : alert(`Network error confirming payment. If you were charged, your balance will update shortly.`);
+
                                 }
                             })();
                         },
@@ -649,6 +1641,167 @@
                 if (btnSubmit) btnSubmit.disabled = false;
             }
         };
+
+        /* ============================================================
+           PHASE 3E — CAMPAIGN EXPRESS: CONTINUOUS RAILWAY SYSTEM
+           Overlapping multi-train animation engine.
+           - Train B enters while Train A is still 75–85% across the track
+           - Maximum 2 trains visible at any time
+           - Constant linear speed (translate3d, GPU-accelerated)
+           - Queue never randomizes, duplicates, or skips
+           - Category label fades out → changes → fades in only when the
+             incoming train officially becomes the active (sole) train
+        ============================================================ */
+        (function initContinuousRailway() {
+            const layer    = document.getElementById('ceTrainsLayer');
+            const wrapper  = document.getElementById('campaignExpressWrapper');
+            const labelEl  = document.getElementById('ceTrainLabel');
+            if (!layer || !wrapper) return;
+
+            // Phase 3F: "Golden Express" — lightweight retention delight moment.
+            // A small % of spawned trains get a golden shimmer. Clicking one
+            // anywhere (engine or coach) triggers confetti + a daily streak
+            // toast. Purely client-side (localStorage), zero backend cost.
+            const GOLDEN_CHANCE = 0.14;
+            layer.addEventListener('click', (e) => {
+                const golden = e.target.closest('.ce-train.ce-golden');
+                if (golden && !golden.dataset.caught) {
+                    golden.dataset.caught = '1';
+                    golden.classList.add('ce-caught');
+                    const rect = golden.getBoundingClientRect();
+                    if (window.catchGoldenExpress) {
+                        window.catchGoldenExpress(rect.left + rect.width / 2, Math.max(rect.top, 40));
+                    }
+                }
+            });
+
+
+            // Fixed, non-randomized, non-skipping queue order:
+            // Music Streaming → Social Media → Marketing → Business Growth → AI Services → repeat
+            const TRAINS = [
+                {"label": "Music Streaming", "accent": "#1DB954", "coaches": [{"name": "Spotify", "cat": "Music Streaming", "icon": "<i class=\"fa-brands fa-spotify\" style=\"color:#1DB954;\"></i>", "service": "Spotify"}, {"name": "Apple Music", "cat": "Music Streaming", "icon": "<i class=\"fa-brands fa-apple\" style=\"color:#FC3C44;\"></i>", "service": "Apple Music"}, {"name": "YouTube Music", "cat": "Music Streaming", "icon": "<i class=\"fa-brands fa-youtube\" style=\"color:#FF0000;\"></i>", "service": "YouTube Music"}, {"name": "Amazon Music", "cat": "Music Streaming", "icon": "<i class=\"fa-brands fa-amazon\" style=\"color:#FF9900;\"></i>", "service": "Amazon Music"}, {"name": "Boomplay", "cat": "Music Streaming", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#EF233C\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"5 3 19 12 5 21 5 3\"/></svg>", "service": "Boomplay"}, {"name": "Audiomack", "cat": "Music Streaming", "icon": "<svg viewBox=\"0 0 32 32\" fill=\"#FF7700\"><path d=\"M16 4a12 12 0 1 0 0 24A12 12 0 0 0 16 4zm0 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z\"/></svg>", "service": "Audiomack"}, {"name": "SoundCloud", "cat": "Music Streaming", "icon": "<i class=\"fa-brands fa-soundcloud\" style=\"color:#FF5500;\"></i>", "service": "SoundCloud"}, {"name": "Deezer", "cat": "Music Streaming", "icon": "<i class=\"fa-brands fa-deezer\" style=\"color:#A238FF;\"></i>", "service": "Deezer"}, {"name": "TIDAL", "cat": "Music Streaming", "icon": "<svg viewBox=\"0 0 48 48\" fill=\"white\"><path d=\"M24 6 L15 22 L24 38 L33 22Z\" opacity=\"0.9\"/><path d=\"M7 22 L15 22 L24 38 L16 38Z\" opacity=\"0.55\"/><path d=\"M41 22 L33 22 L24 38 L32 38Z\" opacity=\"0.55\"/></svg>", "service": "TIDAL"}]},
+                {"label": "Social Media", "accent": "#E1306C", "coaches": [{"name": "Instagram", "cat": "Social Media", "icon": "<i class=\"fa-brands fa-instagram\" style=\"color:#E1306C;\"></i>", "service": "Instagram"}, {"name": "Facebook", "cat": "Social Media", "icon": "<i class=\"fa-brands fa-facebook\" style=\"color:#1877F2;\"></i>", "service": "Facebook"}, {"name": "TikTok", "cat": "Social Media", "icon": "<i class=\"fa-brands fa-tiktok\" style=\"color:#ffffff;\"></i>", "service": "TikTok"}, {"name": "LinkedIn", "cat": "Social Media", "icon": "<i class=\"fa-brands fa-linkedin\" style=\"color:#0A66C2;\"></i>", "service": "LinkedIn"}, {"name": "Telegram", "cat": "Social Media", "icon": "<i class=\"fa-brands fa-telegram\" style=\"color:#0088cc;\"></i>", "service": "Telegram"}, {"name": "Snapchat", "cat": "Social Media", "icon": "<i class=\"fa-brands fa-snapchat\" style=\"color:#FFFC00;\"></i>", "service": "Snapchat"}]},
+                {"label": "Marketing", "accent": "#6C63FF", "coaches": [{"name": "SEO", "cat": "Digital Marketing", "icon": "<i class=\"fa-solid fa-magnifying-glass-chart\" style=\"color:#EA4335;\"></i>", "service": "SEO"}, {"name": "Website", "cat": "Web Presence", "icon": "<i class=\"fa-solid fa-globe\" style=\"color:#10B981;\"></i>", "service": "Website"}, {"name": "Branding", "cat": "Brand Identity", "icon": "<i class=\"fa-solid fa-tag\" style=\"color:#EC4899;\"></i>", "service": "Branding"}, {"name": "Email Marketing", "cat": "Marketing", "icon": "<i class=\"fa-solid fa-envelope-open-text\" style=\"color:#6C63FF;\"></i>", "service": "Email Marketing"}, {"name": "Google Business Profile", "cat": "Local SEO", "icon": "<i class=\"fa-brands fa-google\" style=\"color:#4285F4;\"></i>", "service": "Google Business Profile"}]},
+                {"label": "Business Growth", "accent": "#FB9129", "coaches": [{"name": "Podcast Promotion", "cat": "Business Growth", "icon": "<i class=\"fa-solid fa-podcast\" style=\"color:#8B5CF6;\"></i>", "service": "Podcast Promotion"}, {"name": "Broadcast Promotion", "cat": "Business Growth", "icon": "<i class=\"fa-solid fa-bullhorn\" style=\"color:#F59E0B;\"></i>", "service": "Broadcast Promotion"}, {"name": "Business Promotion", "cat": "Business Growth", "icon": "<i class=\"fa-solid fa-chart-line\" style=\"color:#34D399;\"></i>", "service": "Business Promotion"}]},
+                {"label": "AI Services", "accent": "#FB9129", "coaches": [{"name": "Smart Marketing", "cat": "AI Marketing", "icon": "<i class=\"fa-solid fa-robot\" style=\"color:#FB9129;\"></i>", "service": "Smart Marketing"}, {"name": "AI Marketing", "cat": "AI Services", "icon": "<i class=\"fa-solid fa-brain\" style=\"color:#FB9129;\"></i>", "service": "AI Marketing"}]}
+            ];
+
+            const PX_PER_SECOND   = 75;   // constant speed — no acceleration/deceleration
+            const SPAWN_FRACTION  = 0.8;  // spawn the next train once current is ~80% across (75–85% band)
+            let queueIdx = 0;
+
+            function nextTrainData() {
+                const t = TRAINS[queueIdx];
+                queueIdx = (queueIdx + 1) % TRAINS.length; // never randomize, never skip, always sequential
+                return t;
+            }
+
+            function buildEngine(accent) {
+                return `<div class="ce-engine" style="--ce-accent:${accent}"><svg viewBox="0 0 170 96" xmlns="http://www.w3.org/2000/svg" overflow="visible">  <defs>    <linearGradient id="ceEngBody" x1="0" y1="0" x2="0" y2="1">      <stop offset="0%"   stop-color="#2e3455"/>      <stop offset="100%" stop-color="#161828"/>    </linearGradient>    <linearGradient id="ceEngNose" x1="0" y1="0" x2="1" y2="0">      <stop offset="0%"   stop-color="#FB9129"/>      <stop offset="100%" stop-color="#c96200"/>    </linearGradient>    <linearGradient id="ceWind" x1="0" y1="0" x2="0" y2="1">      <stop offset="0%"   stop-color="rgba(140,200,255,0.14)"/>      <stop offset="100%" stop-color="rgba(80,140,200,0.04)"/>    </linearGradient>    <radialGradient id="ceHL1" cx="50%" cy="50%" r="50%">      <stop offset="0%"   stop-color="#FFFBE6"/>      <stop offset="100%" stop-color="#FFD06A" stop-opacity="0"/>    </radialGradient>    <radialGradient id="ceWheel" cx="38%" cy="32%" r="60%">      <stop offset="0%"   stop-color="#4a4e6e"/>      <stop offset="65%"  stop-color="#1e2035"/>      <stop offset="100%" stop-color="#0c0d18"/>    </radialGradient>    <filter id="ceGlow">      <feGaussianBlur stdDeviation="2.5" result="b"/>      <feComposite in="SourceGraphic" in2="b" operator="over"/>    </filter>  </defs>  <!-- ── Main body ── -->  <path d="M170,0 L170,78 L30,78 Q14,78 6,64 L0,48 L0,28 Q0,14 14,8 L170,0 Z"        fill="url(#ceEngBody)"        stroke="rgba(255,255,255,0.08)" stroke-width="0.7"/>  <!-- ── Roof orange stripe ── -->  <path d="M14,0 L170,0 L170,5 L14,5 Q8,5 6,9 Z"        fill="url(#ceEngNose)"/>  <!-- ── Aerodynamic nose accent ── -->  <path d="M0,28 Q0,14 14,8 L14,5 Q6,5 0,22 Z"        fill="url(#ceEngNose)" opacity="0.92"/>  <!-- ── Windshield (driver cab) ── -->  <path d="M35,6 L150,6 L150,46 L35,46 Q28,46 28,38 L28,14 Q28,6 35,6 Z"        fill="url(#ceWind)"        stroke="rgba(255,255,255,0.1)" stroke-width="0.7"/>  <!-- Windshield top glare -->  <path d="M36,8 L100,8 L100,16 L36,16 Z" fill="rgba(255,255,255,0.05)" rx="2"/>  <!-- ── Headlights cluster ── -->  <!-- Upper headlight (white) -->  <rect x="3" y="20" width="12" height="8" rx="3"        fill="#1e2235" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>  <ellipse cx="9" cy="24" rx="4" ry="3" fill="url(#ceHL1)" class="ce-hl" filter="url(#ceGlow)"/>  <!-- Beam halo -->  <ellipse cx="-4" cy="24" rx="9" ry="5" fill="rgba(255,251,230,0.08)" class="ce-hl"/>  <!-- Lower accent light (orange) -->  <rect x="3" y="31" width="12" height="6" rx="2"        fill="#1e2235" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>  <ellipse cx="9" cy="34" rx="3" ry="2" fill="rgba(251,145,41,0.85)" class="ce-hl"/>  <!-- ── NaijaBoost branding ── -->  <text x="98" y="60" text-anchor="middle"        font-family="Outfit,sans-serif" font-weight="800" font-size="9.5"        fill="rgba(255,255,255,0.94)" letter-spacing="0.2">NaijaBoost AI</text>  <text x="98" y="72" text-anchor="middle"        font-family="Outfit,sans-serif" font-weight="600" font-size="6.5"        fill="rgba(251,145,41,0.85)" letter-spacing="1.8">CAMPAIGN EXPRESS</text>  <!-- ── Bogie 1 ── -->  <rect x="18" y="78" width="40" height="8" rx="2" fill="#14162a" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>  <circle cx="28" cy="90" r="8" fill="url(#ceWheel)" stroke="rgba(255,255,255,0.14)" stroke-width="0.8"/>  <circle cx="28" cy="90" r="3.5" fill="#1e2035"/>  <circle cx="48" cy="90" r="8" fill="url(#ceWheel)" stroke="rgba(255,255,255,0.14)" stroke-width="0.8"/>  <circle cx="48" cy="90" r="3.5" fill="#1e2035"/>  <!-- ── Bogie 2 ── -->  <rect x="110" y="78" width="40" height="8" rx="2" fill="#14162a" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>  <circle cx="120" cy="90" r="8" fill="url(#ceWheel)" stroke="rgba(255,255,255,0.14)" stroke-width="0.8"/>  <circle cx="120" cy="90" r="3.5" fill="#1e2035"/>  <circle cx="140" cy="90" r="8" fill="url(#ceWheel)" stroke="rgba(255,255,255,0.14)" stroke-width="0.8"/>  <circle cx="140" cy="90" r="3.5" fill="#1e2035"/>  <!-- ── Rear coupler ── -->  <rect x="168" y="35" width="4" height="8" rx="1" fill="rgba(90,96,120,1)"/></svg></div>`;
+            }
+
+            function buildCoach(c, accent) {
+                const escapedService = c.service.replace(/'/g, "\\'");
+                return `<div class="ce-coach" style="--ce-accent:${accent}" onclick="handleServiceClick('${escapedService}')" title="${c.name}">
+                    <div class="ce-coach-body">
+                        <div class="ce-door left"></div>
+                        <div class="ce-door right"></div>
+                        <div class="ce-window">${c.icon}</div>
+                        <div class="ce-label">
+                            <span class="ce-service-name">${c.name}</span>
+                            <span class="ce-service-cat">${c.cat}</span>
+                        </div>
+                        <div class="ce-coupler-bar"></div>
+                    </div>
+                    <div class="ce-bogies">
+                        <div class="ce-bogie"></div>
+                        <div class="ce-bogie"></div>
+                    </div>
+                </div>`;
+            }
+
+            // Category label: fade out → change text → fade in.
+            // Called only at the exact moment a newly-spawned train becomes
+            // the sole active train (i.e. its predecessor has fully exited).
+            function updateLabel(text) {
+                if (!labelEl) return;
+                labelEl.style.opacity = '0';
+                setTimeout(() => {
+                    labelEl.textContent = text;
+                    labelEl.style.opacity = '1';
+                }, 300);
+            }
+
+            // Static fallback for prefers-reduced-motion: render one train, no motion.
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const t = nextTrainData();
+                let html = buildEngine(t.accent);
+                t.coaches.forEach(c => { html += buildCoach(c, t.accent); });
+                const staticTrain = document.createElement('div');
+                staticTrain.className = 'ce-train';
+                staticTrain.style.position = 'relative';
+                staticTrain.style.transform = 'none';
+                staticTrain.innerHTML = html;
+                layer.style.overflowX = 'auto';
+                layer.appendChild(staticTrain);
+                if (labelEl) { labelEl.textContent = t.label; labelEl.style.opacity = '1'; }
+                return;
+            }
+
+            // Spawns a train, animates it edge-to-edge at constant speed, then
+            // recursively schedules the next train's spawn at SPAWN_FRACTION
+            // of THIS train's travel time — guaranteeing continuous overlap
+            // and that the railway is never empty.
+            //
+            // prevDuration = travel duration (seconds) of the train that is
+            // currently occupying the track (or null on the very first run).
+            function runCycle(prevDuration) {
+                const t = nextTrainData();
+
+                const trainEl = document.createElement('div');
+                const isGolden = Math.random() < GOLDEN_CHANCE;
+                trainEl.className = 'ce-train' + (isGolden ? ' ce-golden' : '');
+                let html = buildEngine(t.accent);
+
+                t.coaches.forEach(c => { html += buildCoach(c, t.accent); });
+                trainEl.innerHTML = html;
+                layer.appendChild(trainEl);
+
+                // Force layout so scrollWidth is correct before measuring/animating
+                void trainEl.offsetWidth;
+
+                const trainW = trainEl.scrollWidth;
+                const viewW  = wrapper.offsetWidth || 800;
+                const totalDistance = trainW + viewW + 100; // edge-to-edge travel distance
+                const duration = Math.max(12, totalDistance / PX_PER_SECOND);
+
+                // Position off-screen right instantly (no transition = no snapping visible)
+                trainEl.style.transition = 'none';
+                trainEl.style.transform  = `translate3d(${viewW + 50}px, 0, 0)`;
+                void trainEl.offsetWidth; // flush
+
+                // Animate at constant linear speed, GPU-accelerated
+                trainEl.style.transition = `transform ${duration}s linear`;
+                trainEl.style.transform  = `translate3d(${-(trainW + 50)}px, 0, 0)`;
+
+                // The moment this train "officially becomes active" is exactly
+                // when its predecessor finishes its own travel and exits.
+                const labelDelayMs = prevDuration ? (prevDuration * (1 - SPAWN_FRACTION)) * 1000 : 0;
+                setTimeout(() => updateLabel(t.label), labelDelayMs);
+
+                // Spawn the next train once this one has travelled ~75–85% across
+                const spawnDelayMs = duration * SPAWN_FRACTION * 1000;
+                setTimeout(() => runCycle(duration), spawnDelayMs);
+
+                // Clean up this train element once it has fully exited
+                setTimeout(() => { trainEl.remove(); }, (duration + 0.5) * 1000);
+            }
+
+            function kick() { runCycle(null); }
+            if (document.readyState === 'complete') { kick(); }
+            else { window.addEventListener('load', kick, { once: true }); }
+        })();
+
     </script>
 </body>
 </html>

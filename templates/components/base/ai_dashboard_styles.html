@@ -84,6 +84,10 @@ body.ai-theme-dark {
 
 /* ================== SIDEBAR ================== */
 .ai-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
     width: var(--sidebar-width);
     height: 100vh;
     background: var(--bg-secondary);
@@ -92,6 +96,11 @@ body.ai-theme-dark {
     flex-direction: column;
     z-index: 100;
     transition: transform var(--transition-smooth);
+}
+
+.ai-sidebar.active {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(0,0,0,0.5);
 }
 
 .sidebar-header {
@@ -129,11 +138,30 @@ body.ai-theme-dark {
 }
 
 .close-sidebar-mobile {
-    display: none;
+    display: block;
     background: none;
     border: none;
     color: var(--text-secondary);
     cursor: pointer;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 90;
+    display: none;
+    opacity: 0;
+    transition: opacity var(--transition-snappy);
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
 }
 
 .sidebar-nav {
@@ -530,45 +558,7 @@ body.ai-theme-dark {
         height: calc(100vh - 60px);
     }
 
-    .ai-sidebar {
-        position: fixed;
-        left: 0;
-        top: 0;
-        transform: translateX(-100%); /* Hidden by default */
-        width: 280px;
-        max-width: 85vw;
-        z-index: 100;
-        transition: transform var(--transition-snappy);
-    }
-
-    .ai-sidebar.active {
-        transform: translateX(0);
-        box-shadow: 4px 0 24px rgba(0,0,0,0.5);
-    }
-
-    .close-sidebar-mobile {
-        display: block;
-    }
-
-    .sidebar-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0,0,0,0.5);
-        backdrop-filter: blur(4px);
-        z-index: 90;
-        display: none;
-        opacity: 0;
-        transition: opacity var(--transition-snappy);
-    }
-
-    .sidebar-overlay.active {
-        display: block;
-        opacity: 1;
-    }
-
+    /* In mobile, prompt area styling can be adjusted slightly if needed */
     .prompt-area-container {
         padding: 1rem;
         background: var(--bg-main);
@@ -830,3 +820,163 @@ body.ai-theme-dark {
     40% { transform: scale(1); }
 }
 </style>
+
+/* PHASE 3 MOBILE UX CERTIFICATION OVERRIDES */
+@media (max-width: 768px) {
+    /* Layout Flow Override */
+    .workspace-content {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .desktop-topbar { order: 1 !important; }
+    .prompt-area-container { order: 2 !important; }
+    .ai-canvas-container { order: 3 !important; padding-bottom: 2rem !important; }
+
+    /* Hero Section Fixes */
+    #welcomeHeadline {
+        font-size: 1.4rem !important;
+        line-height: 1.3 !important;
+    }
+    .tagline {
+        font-size: 1rem !important;
+        margin-bottom: 0.75rem !important;
+    }
+    .assistant-intro {
+        font-size: 0.95rem !important;
+    }
+
+    /* AI Workspace Stacked Layout */
+    .prompt-wrapper {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding: 0.75rem !important;
+        border-radius: 12px !important;
+    }
+    .prompt-input {
+        min-height: 80px !important;
+        margin-bottom: 0.5rem !important;
+    }
+    .prompt-controls-right {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+    }
+    .prompt-controls-right button, 
+    .prompt-action-btn.mic-btn, 
+    .prompt-submit-btn {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        height: 48px !important;
+        border-radius: 8px !important;
+        margin-bottom: 0.5rem !important;
+    }
+    .prompt-submit-btn {
+        background: var(--accent-orange) !important;
+        color: #fff !important;
+        margin-bottom: 0 !important; /* last item */
+    }
+    .prompt-submit-btn svg, .prompt-action-btn.mic-btn svg {
+        margin-right: 0.5rem;
+    }
+
+    /* Add labels to buttons on mobile using ::after */
+    .prompt-action-btn.mic-btn::after {
+        content: "Voice Input";
+        font-family: var(--font-body);
+        font-size: 1rem;
+        font-weight: 600;
+    }
+    .prompt-submit-btn::after {
+        content: "Generate Campaign";
+        font-family: var(--font-body);
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    /* Hide the standalone plus action btn on mobile if it gets in the way */
+    .prompt-wrapper > .prompt-action-btn:first-child {
+        display: none !important;
+    }
+
+    /* Campaign Workspace Cards */
+    .proposal-card {
+        max-width: 100% !important;
+        padding: 1rem !important;
+    }
+    .proposal-actions {
+        flex-direction: column !important;
+    }
+    .proposal-actions button {
+        width: 100% !important;
+        min-height: 48px !important;
+    }
+    .response-action-bar {
+        flex-wrap: wrap !important;
+        justify-content: space-around !important;
+    }
+    .response-action-bar span {
+        padding: 0.5rem !important;
+    }
+
+    /* Generic Table to Stacked Card Fallback (for Transaction History) */
+    table, thead, tbody, th, td, tr {
+        display: block !important;
+    }
+    thead tr {
+        position: absolute !important;
+        top: -9999px !important;
+        left: -9999px !important;
+    }
+    tr {
+        margin-bottom: 1rem !important;
+        border: 1px solid rgba(255,255,255,0.1) !important;
+        border-radius: 12px !important;
+        padding: 1rem !important;
+        background: rgba(255,255,255,0.02) !important;
+    }
+    td {
+        border: none !important;
+        border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+        position: relative !important;
+        padding-left: 50% !important;
+        text-align: right !important;
+        margin-bottom: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+    }
+    td::before {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 45% !important;
+        padding-right: 10px !important;
+        white-space: nowrap !important;
+        text-align: left !important;
+        font-weight: bold !important;
+        content: attr(data-label) !important;
+        color: var(--text-muted) !important;
+    }
+    td:last-child {
+        border-bottom: 0 !important;
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    /* AI Chat Canvas adjustments */
+    .ai-chat-stream {
+        padding: 1rem !important;
+    }
+    .message-body {
+        max-width: 100% !important;
+    }
+    
+    /* Train Express Rail overflow fixes */
+    .ce-trains-layer {
+        overflow: hidden !important;
+        width: 100% !important;
+    }
+    .ce-catenary {
+        display: none !important; /* Hide decorative wires to save vertical space on mobile */
+    }
+}
