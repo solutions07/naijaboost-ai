@@ -1339,14 +1339,15 @@
                         if (userId !== "guest") {
                             // Authenticated Flow -> Campaign Orchestrator
                             // Phase 3F: fetchWithTimeout guards against silent hangs (20s ceiling)
-                            response = await window.fetchWithTimeout('/api/v1/campaign/prompt', {
+                            // Send as query parameters to match API expectation
+                            const params = new URLSearchParams({
+                                user_id: userId,
+                                prompt: promptText,
+                                language: lang === 'EN' ? 'English' : lang
+                            });
+                            response = await window.fetchWithTimeout('/api/v1/campaign/prompt?' + params.toString(), {
                                 method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    user_id: userId,
-                                    prompt: promptText,
-                                    language: lang === 'EN' ? 'English' : lang
-                                })
+                                headers: { 'Content-Type': 'application/json' }
                             });
                         } else {
                             // Unauthenticated Flow -> Consultant Chat
